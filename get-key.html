@@ -666,6 +666,84 @@
       return _origClaimFreeKey();
     };
 
+
+    // === SHARED 1-KEY MODE (Unlimited users until 3-day expiry) ===
+    let sharedConfig = { enabled: false, key: '', expiresAt: 0 };
+
+    function isSharedActive() {
+      return !!(sharedConfig && sharedConfig.enabled && sharedConfig.key && sharedConfig.expiresAt > Date.now());
+    }
+
+    // Wrap loadKeysFromCloud to also load sharedJson
+    loadKeysFromCloud = async function() {
+      try {
+        const res = await fetch(CLOUD_FREE_KEYS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const doc = await res.json();
+          const kStr = doc && doc.fields && doc.fields.keysJson && doc.fields.keysJson.stringValue;
+          const sStr = doc && doc.fields && doc.fields.sharedJson && doc.fields.sharedJson.stringValue;
+          if (kStr) {
+            keysPool = JSON.parse(kStr);
+            try { localStorage.setItem(LOCAL_KEYS_STORE, JSON.stringify(keysPool)); } catch (e) {}
+          }
+          if (sStr) {
+            sharedConfig = Object.assign({ enabled: false, key: '', expiresAt: 0 }, JSON.parse(sStr));
+          }
+          renderUI();
+          return;
+        }
+      } catch (e) {}
+      try {
+        const local = localStorage.getItem(LOCAL_KEYS_STORE);
+        if (local) keysPool = JSON.parse(local);
+      } catch (e) {}
+      renderUI();
+    };
+
+    const _origRenderUIForShared = renderUI;
+    renderUI = function() {
+      _origRenderUIForShared();
+      if (isSharedActive()) {
+        const countEl = document.getElementById('availableCount');
+        if (countEl) countEl.textContent = '∞';
+        const my = getMyClaim();
+        const btn = document.getElementById('claimBtn');
+        const btnTxt = document.getElementById('claimBtnText');
+        if (!my && socialCount() === 3 && btn && btnTxt) {
+          btn.disabled = false;
+          btnTxt.textContent = DICT[lang].claimBtn;
+        }
+        if (my && my.key === sharedConfig.key) {
+          const expTxt = document.getElementById('expiryText');
+          if (expTxt) expTxt.textContent = formatRemaining(sharedConfig.expiresAt - Date.now());
+        }
+      }
+    };
+
+    const _origClaimForShared = claimFreeKey;
+    claimFreeKey = async function() {
+      if (socialCount() < 3) {
+        return _origClaimForShared();
+      }
+      await loadKeysFromCloud();
+      if (!isSharedActive()) {
+        return _origClaimForShared();
+      }
+      const btn = document.getElementById('claimBtn');
+      const st = document.getElementById('claimStatus');
+      btn.disabled = true;
+      st.classList.remove('hidden');
+      for (let s = 3; s >= 1; s--) {
+        st.textContent = lang === 'KM' ? `កំពុងបង្កើត Key... ${s}s` : `Preparing your key... ${s}s`;
+        await new Promise(r => setTimeout(r, 700));
+      }
+      st.classList.add('hidden');
+      const claimObj = { key: sharedConfig.key, claimedAt: Date.now(), expiresAt: sharedConfig.expiresAt };
+      try { localStorage.setItem(LOCAL_CLAIM_STORE, JSON.stringify(claimObj)); } catch (e) {}
+      renderUI();
+      toast(DICT[lang].claimedOk);
+    };
+
   </script>
 </body>
 </html>
