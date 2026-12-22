@@ -556,6 +556,13 @@
         <span id="gateGoogleBtnText">Sign in with Google (Firebase)</span>
       </button>
 
+      
+      <!-- Get Free 3-Day Key Button (NIT KEY GET FREE) -->
+      <button id="gateFreeKeyBtn" type="button" onclick="openGetFreeKeyPage()" class="mt-2.5 w-full py-3 rounded-2xl bg-[#b8f21d]/12 hover:bg-[#b8f21d]/22 border border-[#b8f21d]/45 text-xs font-extrabold text-[#b8f21d] flex items-center justify-center gap-2 transition">
+        <i data-lucide="gift" class="w-4 h-4"></i>
+        <span id="gateFreeKeyBtnText" data-i18n="gateFreeKeyBtn">Get Free 3-Day Key (NIT KEY GET FREE)</span>
+      </button>
+
       <!-- API Metadata Footer -->
       <div class="mt-5 pt-4 border-t border-white/8 flex items-center justify-between text-[10px] text-[#6d7973]">
         <span>Project: <span id="gateProjectId" class="text-[#a5b3ac] font-mono">nit-key-system</span></span>
@@ -3437,6 +3444,28 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') syncConfigFromCloud(false);
     });
+
+
+    function openGetFreeKeyPage() {
+      window.open('get-key.html', '_blank', 'noopener');
+    }
+
+
+    function applyFreeKeyBtnVisibility(cfgObj) {
+      const btn = document.getElementById('gateFreeKeyBtn');
+      if (!btn) return;
+      const show = !cfgObj || cfgObj.showFreeKeyBtn !== false;
+      btn.style.display = show ? 'flex' : 'none';
+    }
+    if (typeof applyAdminExtensions === 'function') {
+      const _origApplyAdminExt = applyAdminExtensions;
+      applyAdminExtensions = function(cfgObj) {
+        const r = _origApplyAdminExt.apply(this, arguments);
+        applyFreeKeyBtnVisibility(cfgObj);
+        return r;
+      };
+    }
+    window.addEventListener('DOMContentLoaded', () => applyFreeKeyBtnVisibility(siteConfig));
 
   </script>
 </body>
