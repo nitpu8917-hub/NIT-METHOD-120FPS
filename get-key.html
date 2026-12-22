@@ -116,9 +116,6 @@
         <button id="langBtn" type="button" onclick="toggleLang()" class="px-2.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-extrabold text-white hover:border-white/30">
           🇺🇸 EN
         </button>
-        <button type="button" onclick="openAdminModal()" title="Admin Key Manager" class="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 hover:border-white/30 flex items-center justify-center text-[#dce5df]">
-          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-        </button>
       </div>
     </header>
 
@@ -242,57 +239,12 @@
     </section>
   </div>
 
-  <!-- Admin Key Manager Modal (PIN protected: default 9999) -->
-  <div id="adminModal" class="hidden fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-card neon-card rounded-3xl w-full max-w-[400px] p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="text-sm font-black text-white flex items-center gap-2">
-          <i data-lucide="shield" class="w-4 h-4 accent-text"></i>
-          <span>Manage Free 3-Day Keys</span>
-        </div>
-        <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-white/[0.06] text-white flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div id="adminPinView" class="space-y-3">
-        <p class="text-xs text-[#92a098]">Enter Admin PIN to add, generate, or manage free keys (default: <span class="mono text-white">9999</span>).</p>
-        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Enter PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm text-white mono focus:outline-none focus:border-white/40" />
-        <button type="button" onclick="unlockKeyAdmin()" class="w-full py-2.5 rounded-xl accent-btn text-xs font-black">Unlock Key Manager</button>
-      </div>
-
-      <div id="adminContentView" class="hidden space-y-3.5">
-        <div class="space-y-1.5">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-[#909f97]">Add Free Keys (1 Key per line)</label>
-          <textarea id="bulkKeysInput" rows="4" placeholder="NIT-FREE-3D-001&#10;NIT-FREE-3D-002&#10;NIT-FREE-3D-003" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/12 text-xs mono text-white focus:outline-none focus:border-white/35"></textarea>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="addBulkKeys()" class="py-2 rounded-xl accent-btn text-xs font-black">Save Keys to Cloud</button>
-            <button type="button" onclick="generateSampleKeys(5)" class="py-2 rounded-xl bg-white/[0.08] border border-white/12 text-xs font-bold text-white">+ Auto Gen 5 Keys</button>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#909f97]">
-            <span>Key List (<span id="adminTotalKeys">0</span>)</span>
-            <button type="button" onclick="resetMyCooldown()" class="text-amber-300 hover:underline">Reset My Cooldown</button>
-          </div>
-          <div id="adminKeyList" class="max-h-44 overflow-y-auto space-y-1.5 pr-1"></div>
-        </div>
-
-        <button type="button" onclick="clearClaimedKeys()" class="w-full py-2 rounded-xl bg-red-500/15 border border-red-500/35 text-[11px] font-bold text-red-300 hover:bg-red-500/25">
-          Remove Claimed Keys
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const CLOUD_FREE_KEYS_URL = 'https://firestore.googleapis.com/v1/projects/nit-key-system/databases/(default)/documents/site_config/free_keys';
     const LOCAL_KEYS_STORE = 'nit_free_keys_pool_v1';
     const LOCAL_CLAIM_STORE = 'nit_free_key_claimed_v1';
     const LANG_STORE = 'nit_site_lang_v1';
     const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
-    const ADMIN_PIN = '9999';
 
     let lang = 'EN';
     let keysPool = [];
@@ -505,82 +457,9 @@
       }
     }
 
-    function openAdminModal() {
-      document.getElementById('adminModal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    }
-    function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); }
-    function unlockKeyAdmin() {
-      const pin = document.getElementById('adminPinInput').value.trim();
-      if (pin !== ADMIN_PIN) { toast('Wrong PIN!'); return; }
-      document.getElementById('adminPinView').classList.add('hidden');
-      document.getElementById('adminContentView').classList.remove('hidden');
-      renderAdminList();
-    }
-    async function addBulkKeys() {
-      const raw = document.getElementById('bulkKeysInput').value || '';
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (!lines.length) { toast('Paste at least 1 key'); return; }
-      const existingSet = new Set(keysPool.map(k => k.key));
-      let added = 0;
-      lines.forEach(k => {
-        if (!existingSet.has(k)) {
-          keysPool.push({ key: k, claimed: false, claimedAt: 0, expiresAt: 0 });
-          existingSet.add(k);
-          added++;
-        }
-      });
-      document.getElementById('bulkKeysInput').value = '';
-      await saveKeysToCloud();
-      renderUI();
-      toast(`Added ${added} key(s) to Cloud!`);
-    }
-    async function generateSampleKeys(count) {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      for (let i = 0; i < count; i++) {
-        let code = '';
-        for (let j = 0; j < 6; j++) code += chars[Math.floor(Math.random() * chars.length)];
-        keysPool.push({ key: `NIT-3D-${code}`, claimed: false, claimedAt: 0, expiresAt: 0 });
-      }
-      await saveKeysToCloud();
-      renderUI();
-      toast(`Generated ${count} free 3-day keys!`);
-    }
-    async function deleteKey(idx) {
-      keysPool.splice(idx, 1);
-      await saveKeysToCloud();
-      renderUI();
-    }
-    async function clearClaimedKeys() {
-      keysPool = keysPool.filter(k => !k.claimed);
-      await saveKeysToCloud();
-      renderUI();
-      toast('Removed claimed keys');
-    }
-    function resetMyCooldown() {
-      try { localStorage.removeItem(LOCAL_CLAIM_STORE); socialDone = { tiktok: false, telegram: false, youtube: false }; try { localStorage.removeItem(SOCIAL_STORE); } catch(e){} } catch (e) {}
-      renderUI();
-      toast('Cooldown reset on this device');
-    }
-    function renderAdminList() {
-      const box = document.getElementById('adminKeyList');
-      const total = document.getElementById('adminTotalKeys');
-      if (total) total.textContent = String(keysPool.length);
-      if (!box) return;
-      if (!keysPool.length) {
-        box.innerHTML = '<div class="text-center text-xs text-[#7c8a83] py-4">No keys yet. Paste or auto-generate above.</div>';
-        return;
-      }
-      box.innerHTML = keysPool.map((item, i) => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/45 border border-white/[0.08]">
-          <div class="min-w-0">
-            <div class="text-xs mono font-bold text-white truncate">${item.key}</div>
-            <div class="text-[10px] ${item.claimed ? 'text-amber-300' : 'text-emerald-400'}">${item.claimed ? 'CLAIMED' : 'AVAILABLE (3 DAYS)'}</div>
-          </div>
-          <button type="button" onclick="deleteKey(${i})" class="px-2 py-1 rounded-lg bg-red-500/15 text-[10px] font-bold text-red-300 hover:bg-red-500/30">Del</button>
-        </div>
-      `).join('');
-    }
+    function renderAdminList() {}
+
+    
 
     function initFX() {
       const wf = document.getElementById('fxWaterfallCanvas');
