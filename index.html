@@ -2234,6 +2234,35 @@
       document.getElementById('compareSection').classList.add('hidden');
     }
 
+    function scaleTimescaleAndDuration(view, box, factor) {
+      if (!box) return false;
+      const p = box.offset + box.headerSize;
+      if (p + 1 > box.end) return false;
+      const version = view.getUint8(p);
+      if (version === 1) {
+        if (p + 32 > box.end) return false;
+        const ts = view.getUint32(p + 20);
+        const hi = view.getUint32(p + 24);
+        const lo = view.getUint32(p + 28);
+        const dur = hi * 4294967296 + lo;
+        const nextTs = Math.max(1, Math.min(0xFFFFFFFF, Math.floor(ts * factor)));
+        const nextDur = Math.max(1, Math.floor(dur * factor));
+        view.setUint32(p + 20, nextTs);
+        view.setUint32(p + 24, Math.floor(nextDur / 4294967296));
+        view.setUint32(p + 28, nextDur >>> 0);
+        return true;
+      } else {
+        if (p + 20 > box.end) return false;
+        const ts = view.getUint32(p + 12);
+        const dur = view.getUint32(p + 16);
+        const nextTs = Math.max(1, Math.min(0xFFFFFFFF, Math.floor(ts * factor)));
+        const nextDur = Math.max(1, Math.min(0xFFFFFFFF, Math.floor(dur * factor)));
+        view.setUint32(p + 12, nextTs);
+        view.setUint32(p + 16, nextDur);
+        return true;
+      }
+    }
+
     function patchMp4Buffer(arrayBuffer, mode) {
       const view = new DataView(arrayBuffer);
       const top = parseBoxes(view, 0, arrayBuffer.byteLength);
@@ -2241,13 +2270,9 @@
       if (!moov || !moov.children) {
         return { patched: false, mvhdCount: 0, mdhdCount: 0, origFps: 60, newFps: 30, scale: 2, note: 'No moov atom found — copied original MP4.' };
       }
-      const mvhd = findChild(moov, 'mvhd');
-      let detectedFps = null;
-      let patchedTracks = 0;
-      let mvhdCount = 0;
-      let mdhdCount = 0;
-      let lastScaleFactor = 0.5;
 
+      // 1) Detect FPS from primary video track first
+      let detectedFps = null;
       for (const child of moov.children) {
         if (child.type !== 'trak') continue;
         const mdia = findChild(child, 'mdia');
@@ -2263,65 +2288,72 @@
           view.getUint8(hp + 11)
         );
         if (handlerType !== 'vide') continue;
-
         const mdhd = findChild(mdia, 'mdhd');
         if (!mdhd) continue;
         const ts = readTimescale(view, mdhd);
         if (!ts || ts <= 0) continue;
-
         const minf = findChild(mdia, 'minf');
         const stbl = minf ? findChild(minf, 'stbl') : null;
         const stts = stbl ? findChild(stbl, 'stts') : null;
-        const fps = estimateFps(view, stts, ts) || 60.0;
-        detectedFps = fps;
-
-        // Exact original NIT / H4B Enhancer Method Engine timing-scale patch
-        const targetBase = mode === 'h4b' ? 30.0 : (mode === 'ffmpeg' ? 24.0 : 30.0);
-        const ratio = targetBase / fps;
-        const scaleFactor = mode === 'h4b'
-          ? (fps >= 90 ? 0.25 : (fps >= 55 ? 0.5 : 0.5))
-          : (ratio < 1 ? ratio : 0.5);
-        lastScaleFactor = scaleFactor;
-
-        if (writeTimescale(view, mdhd, ts * scaleFactor)) mdhdCount++;
-        if (mvhd) {
-          const mvhdTs = readTimescale(view, mvhd);
-          if (mvhdTs && mvhdTs > 0) {
-            if (writeTimescale(view, mvhd, mvhdTs * scaleFactor)) mvhdCount++;
-          }
-        }
-        patchedTracks++;
+        detectedFps = estimateFps(view, stts, ts) || 60.0;
+        break;
       }
 
-      if (patchedTracks === 0) {
+      if (detectedFps === null) {
         return { patched: false, mvhdCount: 0, mdhdCount: 0, origFps: 60, newFps: 30, scale: 2, note: 'No video track header found.' };
       }
 
+      // 2) Compute exact scale factor (matches working TikTok 30FPS bypass: BOTH timescale & duration divided)
+      const targetBase = mode === 'h4b' ? 30.0 : (mode === 'ffmpeg' ? 24.0 : 30.0);
+      const ratio = targetBase / detectedFps;
+      const scaleFactor = mode === 'h4b'
+        ? (detectedFps >= 90 ? 0.25 : 0.5)
+        : (ratio < 1 ? ratio : 0.5);
+
+      // 3) Scale mvhd (BOTH timescale AND duration) so timeline length stays normal on TikTok
+      let mvhdCount = 0;
+      const mvhd = findChild(moov, 'mvhd');
+      if (mvhd && scaleTimescaleAndDuration(view, mvhd, scaleFactor)) {
+        mvhdCount++;
+      }
+
+      // 4) Scale ALL mdhd atoms (BOTH video AND audio, BOTH timescale AND duration)
+      // Keeps video frames intact (e.g. 702 frames @ 30fps header, duration=351 -> 11.7s) & audio synced (44100->22050)
+      let mdhdCount = 0;
+      for (const child of moov.children) {
+        if (child.type !== 'trak') continue;
+        const mdia = findChild(child, 'mdia');
+        if (!mdia) continue;
+        const mdhd = findChild(mdia, 'mdhd');
+        if (mdhd && scaleTimescaleAndDuration(view, mdhd, scaleFactor)) {
+          mdhdCount++;
+        }
+      }
+
       const origFps = Math.round(detectedFps || 60);
-      const newFps = Math.max(1, Math.round((detectedFps || 60) * lastScaleFactor));
-      const scale = lastScaleFactor > 0 ? Number((1 / lastScaleFactor).toFixed(2)) : 2;
+      const newFps = Math.max(1, Math.round((detectedFps || 60) * scaleFactor));
+      const scale = scaleFactor > 0 ? Number((1 / scaleFactor).toFixed(2)) : 2;
       if (mode === 'h4b') {
         return {
-          patched: true,
+          patched: (mvhdCount + mdhdCount) > 0,
           mvhdCount,
           mdhdCount,
           origFps,
           newFps,
           scale,
           fps: detectedFps,
-          note: `H4B Enhancer Method Engine · Detected ${detectedFps ? detectedFps.toFixed(2) : '60.00'} FPS → Moov atom & 120FPS timing scales patched losslessly without re-encoding`
+          note: `H4B Enhancer · ${origFps} → ${newFps} FPS (mvhd + video/audio mdhd timescale & duration patched)`
         };
       }
-      const targetOut = mode === 'ffmpeg' ? 24 : 30;
       return {
-        patched: true,
+        patched: (mvhdCount + mdhdCount) > 0,
         mvhdCount,
         mdhdCount,
         origFps,
         newFps,
         scale,
         fps: detectedFps,
-        note: `Detected ${detectedFps ? detectedFps.toFixed(2) : '60.00'} FPS → Patched timing (${targetOut} FPS metadata)`
+        note: `Detected ${detectedFps.toFixed(2)} FPS → Patched mvhd & all mdhd (timescale + duration, ${newFps} FPS metadata)`
       };
     }
 
