@@ -95,7 +95,7 @@
     .bottom-nav-pill {
       pointer-events: auto;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
       width: 100%;
       max-width: 440px;
@@ -705,14 +705,14 @@
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span id="promoTitle" class="text-sm font-black tracking-tight text-[#0a0e0c]">NIT 120FPS Desktop Enhancer</span>
-                <span id="promoBadge" class="px-1.5 py-0.5 rounded bg-[#b8f21d] text-[9px] font-black uppercase text-[#0a0e0c]">NEW</span>
+                <span id="promoBadge" class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase text-[#0a0e0c]" style="background:var(--accent);">NEW</span>
               </div>
               <div id="promoSubtitle" class="text-[11px] font-medium text-[#4a544f] truncate">
                 Patch MP4 mvhd / mdhd headers locally on Windows with EN/KM UI.
               </div>
             </div>
           </div>
-          <button type="button" onclick="downloadBannerExe()" class="px-4 py-2.5 rounded-xl bg-[#0b0e0d] hover:bg-[#1a211d] text-[#b8f21d] text-xs font-black tracking-tight whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition shrink-0">
+          <button type="button" onclick="downloadBannerExe()" class="px-4 py-2.5 rounded-xl bg-[#0b0e0d] hover:bg-[#1a211d] text-xs font-black tracking-tight whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition shrink-0" style="color:var(--accent);">
             <span>GET NIT 120FPS EXE</span>
             <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </button>
@@ -936,7 +936,7 @@
         </div>
 
                   <!-- Primary Action Button (White pill matching screenshot) -->
-        <button id="optimizeBtn" type="button" onclick="startOptimize()" class="w-full py-3.5 rounded-2xl white-btn font-black text-sm tracking-wide flex items-center justify-center gap-2">
+        <button id="optimizeBtn" type="button" onclick="startOptimize()" class="w-full py-3.5 rounded-2xl lime-btn font-black text-sm tracking-wide flex items-center justify-center gap-2">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span id="optimizeBtnText">PATCH VIDEO</span>
         </button>
@@ -1094,8 +1094,8 @@
 
       <!-- Header -->
       <div>
-        <div class="text-[11px] font-black tracking-[0.18em] uppercase" style="color:var(--accent);">Pu Nit · NIT METHOD</div>
-        <h2 class="text-3xl font-black tracking-tight text-white leading-none mt-0.5">TIKTOK PUBLISH</h2>
+        <div id="pubHeaderLabel" class="text-[11px] font-black tracking-[0.18em] uppercase" style="color:var(--accent);">Pu Nit · NIT METHOD</div>
+        <h2 id="pubHeaderTitle" class="text-3xl font-black tracking-tight text-white leading-none mt-0.5">TIKTOK PUBLISH</h2>
         <p class="text-xs text-[#a9b8b0] mt-1">Upload straight to TikTok &amp; check live video quality, region &amp; ID.</p>
       </div>
 
@@ -1110,7 +1110,7 @@
 
         <!-- Selected Account Visual Card (Real Avatar + Name + @username) -->
         <div id="ttSelectedAccountPreview" class="flex items-center gap-3 rounded-2xl bg-black/45 border border-white/12 p-2.5">
-          <div id="ttSelectedAvatarWrap" class="w-10 h-10 rounded-full bg-black border border-white/15 flex items-center justify-center overflow-hidden shrink-0">
+          <div id="ttSelectedAvatarWrap" class="w-11 h-11 rounded-full bg-black flex items-center justify-center overflow-hidden shrink-0" style="border:2px solid color-mix(in srgb, var(--accent) 55%, rgba(255,255,255,0.2));">
             <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
               <path fill="#25F4EE" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(-0.7,-0.4)"/>
               <path fill="#FE2C55" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(0.7,0.4)"/>
@@ -1124,13 +1124,25 @@
           <select id="tiktokAccountSelect" onchange="saveTiktokSelectedAccount(this.value)" class="max-w-[130px] appearance-none rounded-lg bg-[#0b100d] border border-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white outline-none focus:border-[#f5b942]/60"></select>
         </div>
 
-        <!-- Collapsible Register / Add Account & Zernio API Config -->
+        <!-- Collapsible Register / Add Account & Google Connect -->
         <div id="tiktokAccountForm" class="hidden rounded-2xl bg-black/45 border border-white/12 p-3 space-y-2.5">
-          <div class="text-[11px] font-extrabold text-white">Add TikTok Account (auto-loads avatar &amp; name)</div>
-          <div class="flex gap-2">
-            <input id="ttNewHandleInput" type="text" placeholder="@username (e.g. @nitpanel999k)" class="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-2.5 py-2 text-xs text-white outline-none focus:border-[#f5b942]/60" />
-            <button type="button" onclick="addTiktokAccount()" class="px-3 py-2 rounded-lg bg-[#f5b942] hover:bg-[#ffc654] text-black text-xs font-black shrink-0">Add</button>
+          <div class="text-[11px] font-extrabold text-white">Add TikTok Account (Name or Account ID)</div>
+          <div class="space-y-2">
+            <input id="ttNewHandleInput" type="text" placeholder="TikTok Name / @username (e.g. @nitpanel999k)" class="w-full rounded-lg bg-black/60 border border-white/15 px-2.5 py-2 text-xs text-white outline-none focus:border-white/40" />
+            <div class="flex gap-2">
+              <input id="ttNewAccountIdInput" type="text" placeholder="Account ID (optional, e.g. 6b2be64028...)" class="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-2.5 py-2 text-xs text-white outline-none focus:border-white/40" />
+              <button type="button" onclick="addTiktokAccount()" class="px-3.5 py-2 rounded-lg lime-btn text-xs font-black shrink-0">Add</button>
+            </div>
           </div>
+          <button type="button" onclick="connectWithGoogleTiktok()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-neutral-100 text-[#111] text-xs font-extrabold flex items-center justify-center gap-2 transition shadow-sm">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" aria-hidden="true">
+              <path fill="#4285F4" d="M23.74 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.58a5.62 5.62 0 0 1-2.44 3.69v3.06h3.95c2.31-2.13 3.65-5.26 3.65-8.96Z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.07-1.09 8.09-2.96l-3.95-3.06c-1.09.73-2.5 1.17-4.14 1.17-3.18 0-5.88-2.15-6.84-5.04H1.07v3.16A12 12 0 0 0 12 24Z"/>
+              <path fill="#FBBC05" d="M5.16 14.11A7.18 7.18 0 0 1 4.78 12c0-.73.13-1.44.38-2.11V6.73H1.07A12 12 0 0 0 0 12c0 1.94.46 3.77 1.07 5.27l4.09-3.16Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.06 1.19 15.3 0 12 0A12 12 0 0 0 1.07 6.73l4.09 3.16c.96-2.89 3.66-5.14 6.84-5.14Z"/>
+            </svg>
+            <span>Connect Google / TikTok OAuth</span>
+          </button>
           <div id="ttSavedAccountsList" class="flex flex-wrap gap-1.5"></div>
           <details class="pt-2 border-t border-white/10 text-[10px] text-[#839089]">
             <summary class="cursor-pointer font-bold hover:text-white select-none">Admin Server / Proxy (optional)</summary>
@@ -1491,6 +1503,10 @@
         <i data-lucide="wrench" class="w-5 h-5"></i>
         <span id="navLabelTools">Tools</span>
       </button>
+      <button type="button" id="navBtnUpload" data-nav="publish" onclick="openPublishView()" class="bottom-nav-btn">
+        <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+        <span id="navLabelUpload">Upload</span>
+      </button>
       <button type="button" data-nav="profile" onclick="switchView('profile')" class="bottom-nav-btn">
         <i data-lucide="user" class="w-5 h-5"></i>
         <span id="navLabelProfile">Profile</span>
@@ -1826,7 +1842,7 @@
         if (el) el.classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('[data-nav]').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.nav === (view === 'publish' ? 'tools' : view));
+        btn.classList.toggle('active', btn.dataset.nav === view);
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (window.lucide) lucide.createIcons();
@@ -2074,7 +2090,7 @@
         if (loggedBtns) loggedBtns.classList.remove('hidden');
 
         if (state.user.photoURL) {
-          const imgTag = `<img src="${escapeHtml(state.user.photoURL)}" alt="avatar" class="w-full h-full object-cover" />`;
+          const imgTag = `<img src="${escapeHtml(state.user.photoURL)}" alt="avatar" class="w-full h-full object-cover object-center block" />`;
           if (profAvatar) profAvatar.innerHTML = imgTag;
         }
       } else {
@@ -2680,7 +2696,7 @@
         const _cmpSec = document.getElementById('compareSection');
         if (_cmpSec) _cmpSec.classList.remove('hidden');
         updateLocalVideoSpecs(file, outBlob, patchInfo);
-        setTimeout(() => openPublishView(), 320);
+        renderTiktokPublishUI();
         showToast('Video patched successfully!');
       } catch (err) {
         statusEl.textContent = 'Error: ' + (err.message || 'Failed');
@@ -2693,7 +2709,7 @@
 
     const NIT_ZERNIO_PROXY_URL = 'https://nittiktok.nitpu8917.workers.dev';
     const TT_PUBLISH_STORAGE = 'nit_tiktok_publish_v1';
-    const TT_SVG_SMALL = `<svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><path fill="#25F4EE" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(-0.7,-0.4)"/><path fill="#FE2C55" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(0.7,0.4)"/><path fill="#FFFFFF" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z"/></svg>`;
+    const TT_SVG_SMALL = `<svg viewBox="0 0 24 24" class="w-6 h-6 block mx-auto" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path fill="#25F4EE" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(-0.7,-0.4)"/><path fill="#FE2C55" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(0.7,0.4)"/><path fill="#FFFFFF" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z"/></svg>`;
 
     let _ttAutoAvatarStarted = false;
     function openPublishView() {
@@ -2815,7 +2831,7 @@
       if (subEl) subEl.textContent = cleanHandle + (curMeta.id ? ` · ID: ${String(curMeta.id).slice(0, 10)}…` : '');
       if (avatarWrap) {
         if (curMeta.avatar) {
-          avatarWrap.innerHTML = `<img src="${escapeHtml(curMeta.avatar)}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='${TT_SVG_SMALL.replace(/'/g, "&#39;")}'" />`;
+          avatarWrap.innerHTML = `<img src="${escapeHtml(curMeta.avatar)}" alt="" class="w-full h-full object-cover object-center block" onerror="this.parentElement.innerHTML='${TT_SVG_SMALL.replace(/'/g, "&#39;")}'" />`;
         } else {
           avatarWrap.innerHTML = TT_SVG_SMALL;
         }
@@ -2835,6 +2851,14 @@
       }
       if (apiUrlEl && !apiUrlEl.value) apiUrlEl.value = data.apiUrl || '';
       if (apiKeyEl && !apiKeyEl.value) apiKeyEl.value = data.apiKey || '';
+      if (typeof siteConfig !== 'undefined') {
+        const upNav = document.getElementById('navBtnUpload');
+        if (upNav) upNav.classList.toggle('hidden', siteConfig.uploadEnabled === false);
+        const lbl = document.getElementById('pubHeaderLabel');
+        const ttl = document.getElementById('pubHeaderTitle');
+        if (lbl && siteConfig.publishLabel) lbl.textContent = siteConfig.publishLabel;
+        if (ttl && siteConfig.publishTitle) ttl.textContent = siteConfig.publishTitle;
+      }
       if (statusText) {
         statusText.textContent = (NIT_ZERNIO_PROXY_URL || (typeof siteConfig !== 'undefined' && siteConfig.zernioProxyUrl) || (data.apiKey && (data.apiUrl || curMeta.id))) ? 'Connected' : 'Studio Ready';
       }
@@ -2857,18 +2881,36 @@
       renderTiktokPublishUI();
     }
 
+    function connectWithGoogleTiktok() {
+      window.open('https://zernio.com/dashboard/console-profiles', '_blank', 'noopener');
+      showToast('Opening Google / TikTok connect page…');
+    }
+
     async function addTiktokAccount() {
       const inp = document.getElementById('ttNewHandleInput');
+      const idInp = document.getElementById('ttNewAccountIdInput');
       if (!inp) return;
-      let raw = inp.value.trim();
-      if (!raw) { showToast('Please enter a TikTok @username'); return; }
-      const handle = raw.startsWith('@') ? raw : ('@' + raw.replace(/^https?:\/\/(?:www\.)?tiktok\.com\/@?/i, '').split(/[/?]/)[0]);
+      const raw = inp.value.trim();
+      const rawId = (idInp?.value || '').trim();
+      if (!raw && !rawId) {
+        showToast('Enter a TikTok Name/@username or Account ID');
+        return;
+      }
+      const handle = raw
+        ? (raw.startsWith('@') ? raw : ('@' + raw.replace(/^https?:\/\/(?:www\.)?tiktok\.com\/@?/i, '').split(/[/?]/)[0]))
+        : ('@id_' + rawId.slice(0, 8));
       const data = loadTiktokPublishState();
       if (!data.accounts.includes(handle)) data.accounts.unshift(handle);
-      if (!data.accountMeta[handle]) data.accountMeta[handle] = { name: handle, avatar: '', id: '' };
+      data.accountMeta[handle] = {
+        name: (data.accountMeta[handle] && data.accountMeta[handle].name) || (raw || ('ID: ' + rawId.slice(0, 10))),
+        avatar: (data.accountMeta[handle] && data.accountMeta[handle].avatar) || '',
+        id: rawId || (data.accountMeta[handle] && data.accountMeta[handle].id) || ''
+      };
       data.selected = handle;
+      if (rawId) data.apiUrl = rawId;
       saveTiktokPublishState(data);
       inp.value = '';
+      if (idInp) idInp.value = '';
       renderTiktokPublishUI();
       showToast('Added ' + handle + ' — loading avatar...');
 
