@@ -1123,8 +1123,8 @@
             </svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div id="ttSelectedDisplayName" class="text-xs font-extrabold text-white truncate">Select TikTok account</div>
-            <div id="ttSelectedHandleSub" class="text-[11px] text-[#8fa197] truncate">@nitpanel999k</div>
+            <div id="ttSelectedDisplayName" class="text-xs font-extrabold text-white truncate">Not connected</div>
+            <div id="ttSelectedHandleSub" class="text-[11px] text-[#8fa197] truncate">Sign in with Google or add account</div>
           </div>
           <select id="tiktokAccountSelect" onchange="saveTiktokSelectedAccount(this.value)" class="max-w-[130px] appearance-none rounded-lg bg-[#0b100d] border border-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white outline-none focus:border-[#f5b942]/60"></select>
         </div>
@@ -1133,9 +1133,9 @@
         <div id="tiktokAccountForm" class="hidden rounded-2xl bg-black/45 border border-white/12 p-3 space-y-2.5">
           <div class="text-[11px] font-extrabold text-white">Add TikTok Account (Name or Account ID)</div>
           <div class="space-y-2">
-            <input id="ttNewHandleInput" type="text" placeholder="TikTok Name / @username (e.g. @nitpanel999k)" class="w-full rounded-lg bg-black/60 border border-white/15 px-2.5 py-2 text-xs text-white outline-none focus:border-white/40" />
+            <input id="ttNewHandleInput" type="text" placeholder="TikTok Name / @username" class="w-full rounded-lg bg-black/60 border border-white/15 px-2.5 py-2 text-xs text-white outline-none focus:border-white/40" />
             <div class="flex gap-2">
-              <input id="ttNewAccountIdInput" type="text" placeholder="Account ID (optional, e.g. 6b2be64028...)" class="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-2.5 py-2 text-xs text-white outline-none focus:border-white/40" />
+              <input id="ttNewAccountIdInput" type="text" placeholder="Account ID (optional)" class="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-2.5 py-2 text-xs text-white outline-none focus:border-white/40" />
               <button type="button" onclick="addTiktokAccount()" class="px-3.5 py-2 rounded-lg lime-btn text-xs font-black shrink-0">Add</button>
             </div>
           </div>
@@ -1146,7 +1146,11 @@
               <path fill="#FBBC05" d="M5.16 14.11A7.18 7.18 0 0 1 4.78 12c0-.73.13-1.44.38-2.11V6.73H1.07A12 12 0 0 0 0 12c0 1.94.46 3.77 1.07 5.27l4.09-3.16Z"/>
               <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.06 1.19 15.3 0 12 0A12 12 0 0 0 1.07 6.73l4.09 3.16c.96-2.89 3.66-5.14 6.84-5.14Z"/>
             </svg>
-            <span>Connect Google / TikTok OAuth</span>
+            <span>Login with Google (Firebase)</span>
+          </button>
+          <button id="ttConnectOauthBtn" type="button" onclick="connectMyTiktokOAuth()" class="w-full py-2 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-xs font-extrabold text-white flex items-center justify-center gap-2 transition">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" aria-hidden="true"><path fill="#25F4EE" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(-0.7,-0.4)"/><path fill="#FE2C55" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(0.7,0.4)"/><path fill="#FFFFFF" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z"/></svg>
+            <span>Connect My TikTok (Allow Once)</span>
           </button>
           <div id="ttSavedAccountsList" class="flex flex-wrap gap-1.5"></div>
           <details class="pt-2 border-t border-white/10 text-[10px] text-[#839089]">
@@ -2733,12 +2737,18 @@
     }
 
     async function autoHydrateTiktokAvatars() {
+      // Security & privacy: only load connected accounts after the user has signed in with Google Firebase
+      if (!(typeof state !== 'undefined' && state.user)) {
+        renderTiktokPublishUI();
+        return;
+      }
       const data = loadTiktokPublishState();
-      // 1) Try Cloudflare Worker /accounts (returns real connected TikTok avatar, displayName, id)
+      // 1) Only load owner proxy accounts when explicitly configured by the user or signed in
       const proxyBase = (NIT_ZERNIO_PROXY_URL || (typeof siteConfig !== 'undefined' && siteConfig.zernioProxyUrl) || '').replace(/\/$/, '');
-      if (proxyBase) {
+      const extId = getUserExternalId();
+      if (proxyBase && extId) {
         try {
-          const res = await fetch(`${proxyBase}/accounts`);
+          const res = await fetch(`${proxyBase}/accounts?externalId=${encodeURIComponent(extId)}`);
           if (res.ok) {
             const json = await res.json();
             const accounts = Array.isArray(json) ? json : (json.accounts || json.data || []);
@@ -2792,9 +2802,67 @@
       }
     }
 
+    function getUserExternalId() {
+      if (typeof state !== 'undefined' && state.user) {
+        const raw = state.user.email || state.user.uid || state.user.name || '';
+        return raw ? ('google_' + String(raw).toLowerCase().replace(/[^a-z0-9_@.-]/g, '_')) : '';
+      }
+      return '';
+    }
+
+    async function connectMyTiktokOAuth() {
+      if (!(typeof state !== 'undefined' && state.user)) {
+        showToast('Please Login with Google first!');
+        if (typeof signInWithFirebaseGoogle === 'function') {
+          await signInWithFirebaseGoogle(false);
+        }
+        if (!(typeof state !== 'undefined' && state.user)) return;
+      }
+      const proxyBase = (NIT_ZERNIO_PROXY_URL || (typeof siteConfig !== 'undefined' && siteConfig.zernioProxyUrl) || '').replace(/\/$/, '');
+      if (!proxyBase) {
+        showToast('Proxy URL not configured.');
+        return;
+      }
+      const extId = getUserExternalId();
+      const btn = document.getElementById('ttConnectOauthBtn');
+      const note = document.getElementById('tiktokPublishNote');
+      try {
+        if (btn) btn.disabled = true;
+        showToast('Opening TikTok Connect…');
+        const res = await fetch(`${proxyBase}/connect-tiktok`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            externalId: extId,
+            name: state.user.name || state.user.email || extId,
+            redirectUrl: window.location.origin + window.location.pathname
+          })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.authUrl) throw new Error(j.error || ('HTTP ' + res.status));
+        window.location.href = j.authUrl;
+      } catch (err) {
+        if (note) {
+          note.classList.remove('hidden');
+          note.textContent = 'Connect error: ' + err.message;
+        }
+        showToast('Could not start TikTok connect');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function getTiktokUserScopeKey() {
+      if (typeof state !== 'undefined' && state.user) {
+        const id = state.user.email || state.user.uid || state.user.name || 'user';
+        return 'nit_tiktok_publish_v2_' + String(id).toLowerCase().replace(/[^a-z0-9_@.-]/g, '_');
+      }
+      return 'nit_tiktok_publish_v2_guest';
+    }
+
     function loadTiktokPublishState() {
       try {
-        const raw = localStorage.getItem(TT_PUBLISH_STORAGE);
+        const raw = localStorage.getItem(getTiktokUserScopeKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.accounts)) {
@@ -2804,16 +2872,16 @@
         }
       } catch (e) {}
       return {
-        accounts: ['@nitpanel999k'],
-        accountMeta: { '@nitpanel999k': { name: 'NIT Panel', avatar: '', id: '' } },
-        selected: '@nitpanel999k',
+        accounts: [],
+        accountMeta: {},
+        selected: '',
         apiUrl: '',
         apiKey: ''
       };
     }
 
     function saveTiktokPublishState(data) {
-      try { localStorage.setItem(TT_PUBLISH_STORAGE, JSON.stringify(data)); } catch (e) {}
+      try { localStorage.setItem(getTiktokUserScopeKey(), JSON.stringify(data)); } catch (e) {}
     }
 
     function renderTiktokPublishUI() {
@@ -2827,7 +2895,33 @@
       const subEl = document.getElementById('ttSelectedHandleSub');
       if (!sel) return;
       const data = loadTiktokPublishState();
-      if (!data.accounts.length) data.accounts = ['@nitpanel999k'];
+      const isLoggedIn = !!(typeof state !== 'undefined' && state.user);
+      if (!isLoggedIn && !data.accounts.length) {
+        sel.innerHTML = `<option value="">Sign in…</option>`;
+        if (nameEl) nameEl.textContent = 'Not connected';
+        if (subEl) subEl.textContent = 'Login with Google or add account';
+        if (avatarWrap) avatarWrap.innerHTML = TT_SVG_SMALL;
+        if (list) list.innerHTML = '';
+        if (statusText) statusText.textContent = 'Sign in required';
+        return;
+      }
+      if (!data.accounts.length) {
+        // Logged in with Google Firebase, no TikTok account added yet -> show user's Google profile cleanly
+        const gName = (state.user && state.user.name) || 'Google User';
+        const gEmail = (state.user && state.user.email) || '';
+        const gPhoto = (state.user && state.user.photoURL) || '';
+        sel.innerHTML = `<option value="">Add TikTok…</option>`;
+        if (nameEl) nameEl.textContent = gName;
+        if (subEl) subEl.textContent = gEmail || 'Add your TikTok @username below';
+        if (avatarWrap) {
+          avatarWrap.innerHTML = gPhoto
+            ? `<img src="${escapeHtml(gPhoto)}" alt="" class="w-full h-full object-cover object-center block" onerror="this.parentElement.innerHTML='${TT_SVG_SMALL.replace(/'/g, "&#39;")}'" />`
+            : TT_SVG_SMALL;
+        }
+        if (list) list.innerHTML = '';
+        if (statusText) statusText.textContent = 'Google Ready';
+        return;
+      }
       if (!data.selected || !data.accounts.includes(data.selected)) data.selected = data.accounts[0];
 
       sel.innerHTML = data.accounts.map(acc => {
@@ -2892,9 +2986,17 @@
       renderTiktokPublishUI();
     }
 
-    function connectWithGoogleTiktok() {
-      window.open('https://zernio.com/dashboard/console-profiles', '_blank', 'noopener');
-      showToast('Opening Google / TikTok connect page…');
+    async function connectWithGoogleTiktok() {
+      if (typeof signInWithFirebaseGoogle === 'function') {
+        await signInWithFirebaseGoogle(false);
+        // After Firebase Google login, refresh Publish UI with this user's own account list
+        setTimeout(() => {
+          renderTiktokPublishUI();
+          autoHydrateTiktokAvatars();
+        }, 250);
+      } else {
+        showToast('Google Firebase login is not initialized.');
+      }
     }
 
     async function addTiktokAccount() {
@@ -2951,8 +3053,7 @@
       const data = loadTiktokPublishState();
       data.accounts = data.accounts.filter(a => a !== handle);
       delete data.accountMeta[handle];
-      if (!data.accounts.length) data.accounts = ['@nitpanel999k'];
-      data.selected = data.accounts[0];
+      data.selected = data.accounts[0] || '';
       saveTiktokPublishState(data);
       renderTiktokPublishUI();
     }
@@ -3117,7 +3218,7 @@
         return;
       }
       const data = loadTiktokPublishState();
-      const selHandle = document.getElementById('tiktokAccountSelect')?.value || data.selected || '@nitpanel999k';
+      const selHandle = document.getElementById('tiktokAccountSelect')?.value || data.selected || '';
       const meta = data.accountMeta[selHandle] || {};
       const caption = (document.getElementById('tiktokCaptionInput')?.value || '').trim();
       const accountId = (meta.id || data.apiUrl || '').trim();
@@ -3159,6 +3260,7 @@
           fd.append('video', state.patchedBlob, state.patchedName || 'NIT_120FPS.mp4');
           fd.append('account', selHandle);
           fd.append('accountId', meta.id || '');
+          fd.append('externalId', getUserExternalId());
           fd.append('caption', caption || 'NIT METHOD 120FPS #120fps #freefire');
 
           const pj = await new Promise((resolve, reject) => {
