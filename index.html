@@ -2835,11 +2835,15 @@
           body: JSON.stringify({
             externalId: extId,
             name: state.user.name || state.user.email || extId,
-            redirectUrl: window.location.origin + window.location.pathname
+            redirectUrl: window.location.origin + window.location.pathname + '?tt_connected=1'
           })
         });
         const j = await res.json().catch(() => ({}));
         if (!res.ok || !j.authUrl) throw new Error(j.error || ('HTTP ' + res.status));
+        try {
+          localStorage.setItem('nit_oauth_return', 'publish');
+          if (state.gateSession) localStorage.setItem('nit_oauth_gate_ok', '1');
+        } catch (e) {}
         window.location.href = j.authUrl;
       } catch (err) {
         if (note) {
@@ -3564,10 +3568,39 @@
       initCompareSliderEvents();
       switchView('home');
 
-      // Always enforce Pre-Entry Login Gate on open / refresh
-      state.gateSession = null;
-      safeSetStorage(GATE_SESSION_KEY, null);
-      showGateUI();
+      // Return straight to Upload/Publish view after TikTok OAuth redirect (do NOT kick back to Login Gate)
+      const _params = new URLSearchParams(window.location.search || '');
+      let _isOauthReturn = false;
+      try {
+        _isOauthReturn = (
+          localStorage.getItem('nit_oauth_return') === 'publish' ||
+          _params.get('tt_connected') === '1' ||
+          _params.has('connected') ||
+          _params.get('platform') === 'tiktok'
+        );
+      } catch (e) {}
+
+      if (_isOauthReturn) {
+        try {
+          localStorage.removeItem('nit_oauth_return');
+          localStorage.removeItem('nit_oauth_gate_ok');
+        } catch (e) {}
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+        }
+        hideGateUI();
+        switchView('publish');
+        setTimeout(() => {
+          renderTiktokPublishUI();
+          autoHydrateTiktokAvatars();
+          showToast('TikTok connected! Ready to upload.');
+        }, 300);
+      } else {
+        // Always enforce Pre-Entry Login Gate on open / refresh
+        state.gateSession = null;
+        safeSetStorage(GATE_SESSION_KEY, null);
+        showGateUI();
+      }
 
       if (window.lucide) lucide.createIcons();
     })();
