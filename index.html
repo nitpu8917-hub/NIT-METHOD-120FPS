@@ -983,88 +983,10 @@
             <span>Download Patched Video</span>
           </button>
 
-          <!-- STEP 03 / 03 — Publish to TikTok Card -->
-          <div id="tiktokPublishCard" class="mt-3 pt-3 border-t border-white/10 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-[10px] font-black tracking-[0.16em] text-[#f5b942] uppercase">STEP 03 / 03</div>
-                <div class="text-xl font-black tracking-tight text-white leading-none mt-0.5">PUBLISH</div>
-              </div>
-              <span id="ttPublishStatusPill" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border border-emerald-400/35 bg-emerald-500/15 text-emerald-300 flex items-center gap-1.5 shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-                <span id="ttPublishStatusText">Studio Ready</span>
-              </span>
-            </div>
-
-            <div class="rounded-2xl bg-black/45 border border-white/12 p-3.5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold tracking-wider text-[#f5b942] uppercase">Publish to TikTok</span>
-                <button type="button" onclick="toggleTiktokAccountForm()" class="px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] border border-white/12 text-[10px] font-bold text-white transition">
-                  + Add / API
-                </button>
-              </div>
-
-              <!-- Account selector with real TikTok logo -->
-              <div class="space-y-1">
-                <label class="text-[11px] font-bold text-[#c7d2cc]">TikTok account</label>
-                <div class="relative flex items-center">
-                  <span class="absolute left-3 pointer-events-none flex items-center justify-center w-6 h-6 rounded-full bg-black border border-white/15">
-                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" aria-hidden="true">
-                      <path fill="#25F4EE" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(-0.7,-0.4)"/>
-                      <path fill="#FE2C55" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(0.7,0.4)"/>
-                      <path fill="#FFFFFF" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z"/>
-                    </svg>
-                  </span>
-                  <select id="tiktokAccountSelect" onchange="saveTiktokSelectedAccount(this.value)" class="w-full appearance-none rounded-xl bg-[#0b100d] border border-white/15 pl-11 pr-8 py-2.5 text-xs font-bold text-white outline-none focus:border-[#f5b942]/60"></select>
-                  <i data-lucide="chevron-down" class="w-4 h-4 text-[#839089] absolute right-2.5 pointer-events-none"></i>
-                </div>
-              </div>
-
-              <!-- Collapsible Register / Connect Account & Optional Zernio/API Config -->
-              <div id="tiktokAccountForm" class="hidden rounded-xl bg-white/[0.04] border border-white/10 p-3 space-y-2.5">
-                <div class="text-[11px] font-extrabold text-white">Register / Add TikTok Account</div>
-                <div class="flex gap-2">
-                  <input id="ttNewHandleInput" type="text" placeholder="@username (e.g. @nitpanel999k)" class="flex-1 min-w-0 rounded-lg bg-black/50 border border-white/15 px-2.5 py-2 text-xs text-white outline-none focus:border-[#f5b942]/60" />
-                  <button type="button" onclick="addTiktokAccount()" class="px-3 py-2 rounded-lg bg-[#f5b942] hover:bg-[#ffc654] text-black text-xs font-black shrink-0">Save</button>
-                </div>
-                <div id="ttSavedAccountsList" class="flex flex-wrap gap-1.5"></div>
-                <div class="pt-2 border-t border-white/10 space-y-2">
-                  <div class="text-[10px] font-bold text-[#f5b942]">Zernio Direct Auto-Post (TikTok API)</div>
-                  <input id="ttApiKeyInput" type="password" placeholder="Zernio API Key (sk_...)" class="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1.5 text-[11px] text-white outline-none focus:border-[#f5b942]/60" />
-                  <input id="ttApiUrlInput" type="text" placeholder="TikTok Account ID (e.g. acc_... or auto-fetch)" class="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1.5 text-[11px] text-white outline-none focus:border-[#f5b942]/60" />
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" onclick="fetchZernioAccounts()" class="py-1.5 rounded-lg bg-[#f5b942]/20 hover:bg-[#f5b942]/30 border border-[#f5b942]/40 text-[10px] font-extrabold text-[#f5b942] transition">Load Accounts</button>
-                    <button type="button" onclick="saveTiktokApiConfig()" class="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white transition">Save API</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Caption -->
-              <div class="space-y-1.5">
-                <label class="text-[11px] font-bold text-[#c7d2cc]">Caption</label>
-                <textarea id="tiktokCaptionInput" rows="3" placeholder="Write your TikTok caption..." class="w-full rounded-xl bg-[#0b100d] border border-white/15 px-3 py-2.5 text-xs text-white placeholder:text-[#6f7d76] outline-none focus:border-[#f5b942]/60 resize-none"></textarea>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" onclick="appendTiktokTag('#120fps')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#120fps</button>
-                  <button type="button" onclick="appendTiktokTag('#freefire')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#freefire</button>
-                  <button type="button" onclick="appendTiktokTag('#nitmethod')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#nitmethod</button>
-                  <button type="button" onclick="appendTiktokTag('#smooth')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#smooth</button>
-                  <button type="button" onclick="appendTiktokTag('#fyp')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#fyp</button>
-                </div>
-              </div>
-
-              <!-- UPLOAD & PUBLISH button -->
-              <button id="tiktokPublishBtn" type="button" onclick="publishToTiktok()" class="w-full py-3 rounded-xl font-black text-sm text-[#101010] flex items-center justify-center gap-2 transition active:scale-[0.99]" style="background:linear-gradient(135deg,#f8c24c,#d9911f);box-shadow:0 8px 22px rgba(245,185,66,0.28);">
-                <i data-lucide="send" class="w-4 h-4"></i>
-                <span>UPLOAD &amp; PUBLISH</span>
-              </button>
-
-              <div id="tiktokPublishNote" class="hidden text-[11px] leading-relaxed rounded-lg px-2.5 py-2 bg-white/[0.04] border border-white/10 text-[#c7d2cc]"></div>
-
-              <p class="text-[10px] text-[#7f8c85] leading-relaxed">
-                Upload time depends on your video size (MB) and internet speed. Without a Zernio/API key, this copies your caption, downloads the video, and opens TikTok Studio Upload.
-              </p>
-            </div>
-          </div>
+          <button type="button" onclick="openPublishView()" class="w-full py-3 rounded-xl font-black text-sm text-[#101010] flex items-center justify-center gap-2 transition active:scale-[0.99]" style="background:linear-gradient(135deg,#f8c24c,#d9911f);box-shadow:0 8px 20px rgba(245,185,66,0.22);">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" aria-hidden="true"><path fill="#101010" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z"/></svg>
+            <span>Publish to TikTok &amp; Analytics →</span>
+          </button>
         </div>
 
         <div class="flex items-center justify-between text-[11px] text-[#7f8c85] pt-1">
@@ -1158,6 +1080,138 @@
     </section>
 
     <!-- ==================== VIEW: SETTINGS ==================== -->
+    <!-- VIEW: FULL-SCREEN PUBLISH TO TIKTOK & ANALYTICS -->
+    <section id="view-publish" class="hidden space-y-4">
+      <!-- Top Back Bar -->
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="switchView('tools')" class="px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/12 text-xs font-extrabold text-white flex items-center gap-1.5 transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Back</span>
+        </button>
+        <span id="ttPublishStatusPill" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border border-emerald-400/35 bg-emerald-500/15 text-emerald-300 flex items-center gap-1.5 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+          <span id="ttPublishStatusText">Studio Ready</span>
+        </span>
+      </div>
+
+      <!-- Header -->
+      <div>
+        <div class="text-[11px] font-black tracking-[0.18em] text-[#f5b942] uppercase">STEP 03 / 03</div>
+        <h2 class="text-3xl font-black tracking-tight text-white leading-none mt-0.5">PUBLISH</h2>
+        <p class="text-xs text-[#a9b8b0] mt-1">Upload through Zernio or TikTok Studio and check live video quality &amp; ID.</p>
+      </div>
+
+      <!-- Main Publish Card -->
+      <div class="glass-card rounded-3xl p-4 space-y-3.5 border border-[#f5b942]/25">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold tracking-wider text-[#f5b942] uppercase">Publish to TikTok (Zernio)</span>
+          <button type="button" onclick="toggleTiktokAccountForm()" class="px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-white/12 text-[10px] font-bold text-white transition">
+            + Add Account
+          </button>
+        </div>
+
+        <!-- Selected Account Visual Card (Real Avatar + Name + @username) -->
+        <div id="ttSelectedAccountPreview" class="flex items-center gap-3 rounded-2xl bg-black/45 border border-white/12 p-2.5">
+          <div id="ttSelectedAvatarWrap" class="w-10 h-10 rounded-full bg-black border border-white/15 flex items-center justify-center overflow-hidden shrink-0">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+              <path fill="#25F4EE" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(-0.7,-0.4)"/>
+              <path fill="#FE2C55" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(0.7,0.4)"/>
+              <path fill="#FFFFFF" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z"/>
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div id="ttSelectedDisplayName" class="text-xs font-extrabold text-white truncate">Select TikTok account</div>
+            <div id="ttSelectedHandleSub" class="text-[11px] text-[#8fa197] truncate">@nitpanel999k</div>
+          </div>
+          <select id="tiktokAccountSelect" onchange="saveTiktokSelectedAccount(this.value)" class="max-w-[130px] appearance-none rounded-lg bg-[#0b100d] border border-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white outline-none focus:border-[#f5b942]/60"></select>
+        </div>
+
+        <!-- Collapsible Register / Add Account & Zernio API Config -->
+        <div id="tiktokAccountForm" class="hidden rounded-2xl bg-black/45 border border-white/12 p-3 space-y-2.5">
+          <div class="text-[11px] font-extrabold text-white">Add TikTok Account (auto-loads avatar &amp; name)</div>
+          <div class="flex gap-2">
+            <input id="ttNewHandleInput" type="text" placeholder="@username (e.g. @nitpanel999k)" class="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-2.5 py-2 text-xs text-white outline-none focus:border-[#f5b942]/60" />
+            <button type="button" onclick="addTiktokAccount()" class="px-3 py-2 rounded-lg bg-[#f5b942] hover:bg-[#ffc654] text-black text-xs font-black shrink-0">Add</button>
+          </div>
+          <div id="ttSavedAccountsList" class="flex flex-wrap gap-1.5"></div>
+          <details class="pt-2 border-t border-white/10 text-[10px] text-[#839089]">
+            <summary class="cursor-pointer font-bold hover:text-white select-none">Admin Server / Proxy (optional)</summary>
+            <div class="space-y-2 mt-2">
+              <input id="ttApiUrlInput" type="url" placeholder="Cloudflare Worker URL (https://...workers.dev)" class="w-full rounded-lg bg-black/60 border border-white/15 px-2.5 py-1.5 text-[11px] text-white outline-none focus:border-[#f5b942]/60" />
+              <input id="ttApiKeyInput" type="password" placeholder="Optional private Zernio Key (browser only)" class="w-full rounded-lg bg-black/60 border border-white/15 px-2.5 py-1.5 text-[11px] text-white outline-none focus:border-[#f5b942]/60" />
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="fetchZernioAccounts()" class="py-1.5 rounded-lg bg-[#f5b942]/20 hover:bg-[#f5b942]/30 border border-[#f5b942]/40 text-[10px] font-extrabold text-[#f5b942] transition">Load Accounts</button>
+                <button type="button" onclick="saveTiktokApiConfig()" class="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white transition">Save</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Patched Video Specs Bar -->
+        <div id="ttLocalVideoSpecs" class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="rounded-xl bg-white/[0.04] border border-white/10 py-1.5 px-1">
+            <div class="text-[9px] text-[#839089] uppercase font-bold">Quality</div>
+            <div id="ttSpecRes" class="text-[11px] font-black text-white mt-0.5">—</div>
+          </div>
+          <div class="rounded-xl bg-white/[0.04] border border-white/10 py-1.5 px-1">
+            <div class="text-[9px] text-[#839089] uppercase font-bold">FPS</div>
+            <div id="ttSpecFps" class="text-[11px] font-black text-[#b8f21d] mt-0.5">—</div>
+          </div>
+          <div class="rounded-xl bg-white/[0.04] border border-white/10 py-1.5 px-1">
+            <div class="text-[9px] text-[#839089] uppercase font-bold">Size</div>
+            <div id="ttSpecSize" class="text-[11px] font-black text-white mt-0.5">—</div>
+          </div>
+          <div class="rounded-xl bg-white/[0.04] border border-white/10 py-1.5 px-1">
+            <div class="text-[9px] text-[#839089] uppercase font-bold">Length</div>
+            <div id="ttSpecDur" class="text-[11px] font-black text-white mt-0.5">—</div>
+          </div>
+        </div>
+
+        <!-- Caption -->
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-bold text-[#c7d2cc]">Caption</label>
+          <textarea id="tiktokCaptionInput" rows="3" placeholder="Write your TikTok caption..." class="w-full rounded-xl bg-[#0b100d] border border-white/15 px-3 py-2.5 text-xs text-white placeholder:text-[#6f7d76] outline-none focus:border-[#f5b942]/60 resize-none"></textarea>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="appendTiktokTag('#120fps')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#120fps</button>
+            <button type="button" onclick="appendTiktokTag('#freefire')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#freefire</button>
+            <button type="button" onclick="appendTiktokTag('#nitmethod')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#nitmethod</button>
+            <button type="button" onclick="appendTiktokTag('#smooth')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#smooth</button>
+            <button type="button" onclick="appendTiktokTag('#fyp')" class="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-bold text-[#c7d2cc]">#fyp</button>
+          </div>
+        </div>
+
+        <!-- UPLOAD & PUBLISH -->
+        <button id="tiktokPublishBtn" type="button" onclick="publishToTiktok()" class="w-full py-3.5 rounded-xl font-black text-sm text-[#101010] flex items-center justify-center gap-2 transition active:scale-[0.99]" style="background:linear-gradient(135deg,#f8c24c,#d9911f);box-shadow:0 8px 22px rgba(245,185,66,0.28);">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>UPLOAD &amp; PUBLISH</span>
+        </button>
+
+        <button type="button" onclick="downloadPatchedVideo()" class="w-full py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/12 text-xs font-extrabold text-white flex items-center justify-center gap-2 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Download Patched Video</span>
+        </button>
+
+        <div id="tiktokPublishNote" class="hidden text-[11px] leading-relaxed rounded-xl px-3 py-2.5 bg-white/[0.04] border border-white/10 text-[#c7d2cc]"></div>
+
+        <p class="text-[10px] text-[#7f8c85] leading-relaxed">
+          Upload time depends on your video size (MB) and internet speed. Larger files take longer to upload and publish.
+        </p>
+      </div>
+
+      <!-- VIDEO · ANALYTICS & LINK CHECKER -->
+      <div class="glass-card rounded-3xl p-4 space-y-3 border border-cyan-400/20">
+        <div class="flex items-center gap-2">
+          <i data-lucide="activity" class="w-4 h-4 text-cyan-300"></i>
+          <span class="text-xs font-black tracking-wider text-white uppercase">Video · Analytics Checker</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="ttCheckUrlInput" type="url" placeholder="https://vt.tiktok.com/... or tiktok.com/..." class="flex-1 min-w-0 rounded-xl bg-[#0b100d] border border-white/15 px-3 py-2 text-xs text-white placeholder:text-[#6f7d76] outline-none focus:border-cyan-400/60" />
+          <button id="ttCheckBtn" type="button" onclick="checkTiktokVideoLink()" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-black text-cyan-200 shrink-0 transition">Check</button>
+        </div>
+        <div id="ttAnalyticsResult" class="hidden rounded-2xl bg-black/50 border border-white/12 p-3.5 space-y-2.5 text-xs"></div>
+      </div>
+    </section>
+
     <section id="view-settings" class="hidden fade-in space-y-4">
       <!-- Visual Effects & Theme Control -->
       <div class="glass-card neon-card rounded-3xl p-5 space-y-4">
@@ -1754,12 +1808,12 @@
     // Navigation (4 tabs: settings, home, tools, profile)
     function switchView(view) {
       state.view = view;
-      ['home', 'tools', 'settings', 'profile'].forEach((v) => {
+      ['home', 'tools', 'publish', 'settings', 'profile'].forEach((v) => {
         const el = document.getElementById('view-' + v);
         if (el) el.classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('[data-nav]').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.nav === view);
+        btn.classList.toggle('active', btn.dataset.nav === (view === 'publish' ? 'tools' : view));
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (window.lucide) lucide.createIcons();
@@ -2611,10 +2665,9 @@
         if (_ba) _ba.textContent = `AFTER · ${patchInfo.newFps} FPS`;
         loadCompareVideos(file, outBlob);
         const _cmpSec = document.getElementById('compareSection');
-        if (_cmpSec) {
-          _cmpSec.classList.remove('hidden');
-          setTimeout(() => _cmpSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 150);
-        }
+        if (_cmpSec) _cmpSec.classList.remove('hidden');
+        updateLocalVideoSpecs(file, outBlob, patchInfo);
+        setTimeout(() => openPublishView(), 320);
         showToast('Video patched successfully!');
       } catch (err) {
         statusEl.textContent = 'Error: ' + (err.message || 'Failed');
@@ -2625,44 +2678,90 @@
       }
     }
 
+    const NIT_ZERNIO_PROXY_URL = 'https://nittiktok.nitpu8917.workers.dev';
     const TT_PUBLISH_STORAGE = 'nit_tiktok_publish_v1';
+    const TT_SVG_SMALL = `<svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><path fill="#25F4EE" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(-0.7,-0.4)"/><path fill="#FE2C55" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(0.7,0.4)"/><path fill="#FFFFFF" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z"/></svg>`;
+
+    function openPublishView() {
+      renderTiktokPublishUI();
+      switchView('publish');
+    }
+
     function loadTiktokPublishState() {
       try {
         const raw = localStorage.getItem(TT_PUBLISH_STORAGE);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.accounts)) return parsed;
+          if (parsed && Array.isArray(parsed.accounts)) {
+            if (!parsed.accountMeta) parsed.accountMeta = {};
+            return parsed;
+          }
         }
       } catch (e) {}
-      return { accounts: ['@nitpanel999k'], selected: '@nitpanel999k', apiUrl: '', apiKey: '' };
+      return {
+        accounts: ['@nitpanel999k'],
+        accountMeta: { '@nitpanel999k': { name: 'NIT Panel', avatar: '', id: '' } },
+        selected: '@nitpanel999k',
+        apiUrl: '',
+        apiKey: ''
+      };
     }
+
     function saveTiktokPublishState(data) {
       try { localStorage.setItem(TT_PUBLISH_STORAGE, JSON.stringify(data)); } catch (e) {}
     }
+
     function renderTiktokPublishUI() {
       const sel = document.getElementById('tiktokAccountSelect');
       const list = document.getElementById('ttSavedAccountsList');
       const statusText = document.getElementById('ttPublishStatusText');
       const apiUrlEl = document.getElementById('ttApiUrlInput');
       const apiKeyEl = document.getElementById('ttApiKeyInput');
+      const avatarWrap = document.getElementById('ttSelectedAvatarWrap');
+      const nameEl = document.getElementById('ttSelectedDisplayName');
+      const subEl = document.getElementById('ttSelectedHandleSub');
       if (!sel) return;
       const data = loadTiktokPublishState();
       if (!data.accounts.length) data.accounts = ['@nitpanel999k'];
       if (!data.selected || !data.accounts.includes(data.selected)) data.selected = data.accounts[0];
-      sel.innerHTML = data.accounts.map(acc => `<option value="${escapeHtml(acc)}" ${acc === data.selected ? 'selected' : ''}>${escapeHtml(acc)}</option>`).join('');
+
+      sel.innerHTML = data.accounts.map(acc => {
+        const m = data.accountMeta[acc] || {};
+        const label = m.name ? `${m.name}` : acc.replace(/\s*\([^)]+\)$/, '');
+        return `<option value="${escapeHtml(acc)}" ${acc === data.selected ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+      }).join('');
+
+      const curMeta = data.accountMeta[data.selected] || {};
+      const cleanHandle = data.selected.replace(/\s*\([^)]+\)$/, '');
+      if (nameEl) nameEl.textContent = curMeta.name || cleanHandle;
+      if (subEl) subEl.textContent = cleanHandle + (curMeta.id ? ` · ID: ${String(curMeta.id).slice(0, 10)}…` : '');
+      if (avatarWrap) {
+        if (curMeta.avatar) {
+          avatarWrap.innerHTML = `<img src="${escapeHtml(curMeta.avatar)}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='${TT_SVG_SMALL.replace(/'/g, "&#39;")}'" />`;
+        } else {
+          avatarWrap.innerHTML = TT_SVG_SMALL;
+        }
+      }
+
       if (list) {
-        list.innerHTML = data.accounts.map(acc => `
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.08] border border-white/15 text-[10px] font-bold text-white">
-            ${escapeHtml(acc)}
-            <button type="button" onclick="removeTiktokAccount('${escapeHtml(acc)}')" class="text-red-300 hover:text-red-200 ml-0.5" title="Remove">&times;</button>
-          </span>`).join('');
+        list.innerHTML = data.accounts.map(acc => {
+          const m = data.accountMeta[acc] || {};
+          const short = m.name || acc.replace(/\s*\([^)]+\)$/, '');
+          const img = m.avatar ? `<img src="${escapeHtml(m.avatar)}" class="w-4 h-4 rounded-full object-cover" alt="" />` : '';
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/[0.08] border border-white/15 text-[10px] font-bold text-white">
+              ${img}<span>${escapeHtml(short)}</span>
+              <button type="button" onclick="removeTiktokAccount('${escapeHtml(acc)}')" class="text-red-300 hover:text-red-200 ml-0.5" title="Remove">&times;</button>
+            </span>`;
+        }).join('');
       }
       if (apiUrlEl && !apiUrlEl.value) apiUrlEl.value = data.apiUrl || '';
       if (apiKeyEl && !apiKeyEl.value) apiKeyEl.value = data.apiKey || '';
       if (statusText) {
-        statusText.textContent = (data.apiUrl && data.apiKey) ? 'API Connected' : 'Studio Ready';
+        statusText.textContent = (NIT_ZERNIO_PROXY_URL || (typeof siteConfig !== 'undefined' && siteConfig.zernioProxyUrl) || (data.apiKey && (data.apiUrl || curMeta.id))) ? 'Connected' : 'Studio Ready';
       }
     }
+
     function toggleTiktokAccountForm() {
       const f = document.getElementById('tiktokAccountForm');
       if (f) {
@@ -2670,41 +2769,72 @@
         renderTiktokPublishUI();
       }
     }
+
     function saveTiktokSelectedAccount(val) {
       const data = loadTiktokPublishState();
       data.selected = val;
+      const m = data.accountMeta[val];
+      if (m && m.id) data.apiUrl = m.id;
       saveTiktokPublishState(data);
+      renderTiktokPublishUI();
     }
-    function addTiktokAccount() {
+
+    async function addTiktokAccount() {
       const inp = document.getElementById('ttNewHandleInput');
       if (!inp) return;
-      let handle = inp.value.trim();
-      if (!handle) { showToast('Please enter a TikTok @username'); return; }
-      if (!handle.startsWith('@')) handle = '@' + handle;
+      let raw = inp.value.trim();
+      if (!raw) { showToast('Please enter a TikTok @username'); return; }
+      const handle = raw.startsWith('@') ? raw : ('@' + raw.replace(/^https?:\/\/(?:www\.)?tiktok\.com\/@?/i, '').split(/[/?]/)[0]);
       const data = loadTiktokPublishState();
       if (!data.accounts.includes(handle)) data.accounts.unshift(handle);
+      if (!data.accountMeta[handle]) data.accountMeta[handle] = { name: handle, avatar: '', id: '' };
       data.selected = handle;
       saveTiktokPublishState(data);
       inp.value = '';
       renderTiktokPublishUI();
-      showToast('Added ' + handle);
+      showToast('Added ' + handle + ' — loading avatar...');
+
+      // Auto-fetch real TikTok avatar & nickname via public TikWM user info endpoint
+      try {
+        const uid = handle.replace(/^@/, '');
+        const res = await fetch(`https://www.tikwm.com/api/user/info?unique_id=${encodeURIComponent(uid)}`);
+        if (res.ok) {
+          const j = await res.json();
+          const u = j && j.data && j.data.user;
+          if (u) {
+            const d2 = loadTiktokPublishState();
+            d2.accountMeta[handle] = {
+              name: u.nickname || handle,
+              avatar: u.avatarThumb || u.avatarMedium || u.avatarLarger || '',
+              id: (d2.accountMeta[handle] && d2.accountMeta[handle].id) || ''
+            };
+            saveTiktokPublishState(d2);
+            renderTiktokPublishUI();
+            showToast(`Loaded ${u.nickname || handle}`);
+          }
+        }
+      } catch (e) {}
     }
+
     function removeTiktokAccount(handle) {
       const data = loadTiktokPublishState();
       data.accounts = data.accounts.filter(a => a !== handle);
+      delete data.accountMeta[handle];
       if (!data.accounts.length) data.accounts = ['@nitpanel999k'];
       data.selected = data.accounts[0];
       saveTiktokPublishState(data);
       renderTiktokPublishUI();
     }
+
     function saveTiktokApiConfig() {
       const data = loadTiktokPublishState();
-      data.apiUrl = (document.getElementById('ttApiUrlInput')?.value || '').trim();
       data.apiKey = (document.getElementById('ttApiKeyInput')?.value || '').trim();
+      data.apiUrl = (document.getElementById('ttApiUrlInput')?.value || '').trim();
       saveTiktokPublishState(data);
       renderTiktokPublishUI();
-      showToast((data.apiUrl && data.apiKey) ? 'API Connected!' : 'Saved (Studio Upload Mode)');
+      showToast((data.apiKey && data.apiUrl) ? 'Zernio Connected!' : 'Saved (Studio Upload Mode)');
     }
+
     function appendTiktokTag(tag) {
       const ta = document.getElementById('tiktokCaptionInput');
       if (!ta) return;
@@ -2713,6 +2843,92 @@
       ta.value = cur ? (cur + ' ' + tag) : tag;
       ta.focus();
     }
+
+    function updateLocalVideoSpecs(origFile, outBlob, patchInfo) {
+      const resEl = document.getElementById('ttSpecRes');
+      const fpsEl = document.getElementById('ttSpecFps');
+      const sizeEl = document.getElementById('ttSpecSize');
+      const durEl = document.getElementById('ttSpecDur');
+      if (fpsEl && patchInfo) fpsEl.textContent = `${patchInfo.origFps}→${patchInfo.newFps}`;
+      if (sizeEl && outBlob) sizeEl.textContent = `${(outBlob.size / 1048576).toFixed(1)} MB`;
+      if (!outBlob) return;
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      const u = URL.createObjectURL(outBlob);
+      v.onloadedmetadata = () => {
+        if (resEl && v.videoWidth) resEl.textContent = `${v.videoWidth}×${v.videoHeight}`;
+        if (durEl && isFinite(v.duration)) {
+          const s = Math.round(v.duration);
+          durEl.textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+        }
+        URL.revokeObjectURL(u);
+      };
+      v.src = u;
+    }
+
+    function countryFlagEmoji(cc) {
+      if (!cc || cc.length !== 2) return '';
+      const code = cc.toUpperCase();
+      return String.fromCodePoint(127397 + code.charCodeAt(0), 127397 + code.charCodeAt(1));
+    }
+
+    async function checkTiktokVideoLink() {
+      const inp = document.getElementById('ttCheckUrlInput');
+      const box = document.getElementById('ttAnalyticsResult');
+      const btn = document.getElementById('ttCheckBtn');
+      const url = (inp?.value || '').trim();
+      if (!url || !/^https?:\/\//i.test(url)) {
+        showToast('Paste a valid TikTok video link first!');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="text-cyan-200 font-bold">Checking TikTok video metadata…</div>`;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const d = json && json.data;
+        if (!d || json.code !== 0) throw new Error((json && json.msg) || 'Video not found or private');
+        const fmt = (n) => Number(n || 0).toLocaleString();
+        const sizeMb = d.hd_size ? (d.hd_size / 1048576).toFixed(1) : (d.size ? (d.size / 1048576).toFixed(1) : '—');
+        const flag = countryFlagEmoji(d.region || '');
+        const avatar = (d.author && d.author.avatar) || '';
+        const uname = (d.author && d.author.unique_id) ? '@' + d.author.unique_id : '—';
+        const nick = (d.author && d.author.nickname) || uname;
+        const created = d.create_time ? new Date(d.create_time * 1000).toLocaleString() : '—';
+        const dur = d.duration ? `${String(Math.floor(d.duration/60)).padStart(2,'0')}:${String(d.duration%60).padStart(2,'0')}` : '—';
+
+        box.innerHTML = `
+          <div class="flex items-center gap-2.5 pb-2 border-b border-white/10">
+            ${avatar ? `<img src="${escapeHtml(avatar)}" class="w-9 h-9 rounded-full object-cover border border-white/20 shrink-0" alt="" />` : TT_SVG_SMALL}
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-white truncate">${escapeHtml(nick)}</div>
+              <div class="text-[10px] text-[#8fa197] truncate">${escapeHtml(uname)} · ${escapeHtml(created)}</div>
+            </div>
+          </div>
+          ${d.title ? `<div class="text-[11px] text-[#c7d2cc] italic leading-relaxed line-clamp-3">${escapeHtml(d.title)}</div>` : ''}
+          <div class="grid grid-cols-3 gap-1.5 text-center pt-1">
+            <div class="rounded-lg bg-white/[0.04] p-1.5"><div class="text-[9px] text-[#839089]">Views</div><div class="font-black text-white">${fmt(d.play_count)}</div></div>
+            <div class="rounded-lg bg-white/[0.04] p-1.5"><div class="text-[9px] text-[#839089]">Likes</div><div class="font-black text-white">${fmt(d.digg_count)}</div></div>
+            <div class="rounded-lg bg-white/[0.04] p-1.5"><div class="text-[9px] text-[#839089]">Comments</div><div class="font-black text-white">${fmt(d.comment_count)}</div></div>
+            <div class="rounded-lg bg-white/[0.04] p-1.5"><div class="text-[9px] text-[#839089]">Favorites</div><div class="font-black text-white">${fmt(d.collect_count)}</div></div>
+            <div class="rounded-lg bg-white/[0.04] p-1.5"><div class="text-[9px] text-[#839089]">Shares</div><div class="font-black text-white">${fmt(d.share_count)}</div></div>
+            <div class="rounded-lg bg-white/[0.04] p-1.5"><div class="text-[9px] text-[#839089]">Downloads</div><div class="font-black text-white">${fmt(d.download_count)}</div></div>
+          </div>
+          <div class="space-y-1 pt-2 border-t border-white/10 text-[11px] text-[#c7d2cc]">
+            <div><span class="text-[#839089]">ID:</span> <span class="font-mono font-bold text-white">${escapeHtml(String(d.id || '—'))}</span></div>
+            <div><span class="text-[#839089]">Region:</span> <span class="font-bold text-white">${flag} ${escapeHtml(String(d.region || '—'))}</span></div>
+            <div><span class="text-[#839089]">Duration:</span> <span class="font-bold text-white">${escapeHtml(dur)}</span> · <span class="text-[#839089]">Size:</span> <span class="font-bold text-white">${escapeHtml(sizeMb)} MB</span></div>
+            <div><span class="text-[#839089]">Source:</span> <span class="font-bold text-white">Public API</span> · <span class="text-[#839089]">Shadow ban / VQ:</span> <span class="text-[#8fa197]">N/A (private)</span></div>
+          </div>`;
+      } catch (err) {
+        box.innerHTML = `<div class="text-red-300 font-bold">Check failed: ${escapeHtml(err.message)}. Make sure the TikTok video is public.</div>`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function fetchZernioAccounts() {
       const apiKey = (document.getElementById('ttApiKeyInput')?.value || loadTiktokPublishState().apiKey || '').trim();
       const note = document.getElementById('tiktokPublishNote');
@@ -2728,10 +2944,19 @@
         const data = loadTiktokPublishState();
         data.apiKey = apiKey;
         if (tt.length) {
-          data.zernioAccounts = tt.map(a => ({ id: a._id || a.id, name: a.username ? ('@' + String(a.username).replace(/^@/, '')) : (a.displayName || a.id) }));
-          data.apiUrl = data.zernioAccounts[0].id;
-          data.accounts = data.zernioAccounts.map(a => `${a.name} (${a.id})`);
+          data.accounts = [];
+          tt.forEach(a => {
+            const id = a._id || a.id;
+            const handle = a.username ? ('@' + String(a.username).replace(/^@/, '')) : (a.displayName || id);
+            data.accounts.push(handle);
+            data.accountMeta[handle] = {
+              name: a.displayName || handle,
+              avatar: a.profilePicture || a.avatar || a.avatarUrl || '',
+              id: id
+            };
+          });
           data.selected = data.accounts[0];
+          data.apiUrl = data.accountMeta[data.selected].id || '';
           saveTiktokPublishState(data);
           renderTiktokPublishUI();
           const accInput = document.getElementById('ttApiUrlInput');
@@ -2761,19 +2986,49 @@
         return;
       }
       const data = loadTiktokPublishState();
-      const accountLabel = document.getElementById('tiktokAccountSelect')?.value || data.selected || '@nitpanel999k';
+      const selHandle = document.getElementById('tiktokAccountSelect')?.value || data.selected || '@nitpanel999k';
+      const meta = data.accountMeta[selHandle] || {};
       const caption = (document.getElementById('tiktokCaptionInput')?.value || '').trim();
-
-      // Resolve accountId from dropdown label "(id)" or saved Account ID field
-      const matchId = accountLabel.match(/\(([^)]+)\)$/);
-      const accountId = (matchId ? matchId[1] : (data.apiUrl || '')).trim();
+      const accountId = (meta.id || data.apiUrl || '').trim();
       const apiKey = (data.apiKey || '').trim();
 
       if (caption && navigator.clipboard) {
         try { await navigator.clipboard.writeText(caption); } catch (e) {}
       }
 
-      // Real Zernio 2-step upload (presign -> PUT video -> POST /v1/posts)
+      const proxyBase = (NIT_ZERNIO_PROXY_URL || (typeof siteConfig !== 'undefined' && siteConfig.zernioProxyUrl) || ( /^https?:\/\//i.test(data.apiUrl || '') ? data.apiUrl : '' )).replace(/\/$/, '');
+      if (proxyBase) {
+        try {
+          if (btn) btn.disabled = true;
+          if (note) {
+            note.classList.remove('hidden');
+            note.textContent = `Uploading patched video (${(state.patchedBlob.size/1048576).toFixed(1)} MB) via NIT Proxy…`;
+          }
+          const fd = new FormData();
+          fd.append('video', state.patchedBlob, state.patchedName || 'NIT_120FPS.mp4');
+          fd.append('account', selHandle);
+          fd.append('accountId', meta.id || '');
+          fd.append('caption', caption || 'NIT METHOD 120FPS #120fps #freefire');
+          const res = await fetch(`${proxyBase}/publish`, { method: 'POST', body: fd });
+          if (!res.ok) throw new Error('Proxy HTTP ' + res.status);
+          const pj = await res.json().catch(() => ({}));
+          const postUrl = pj.url || (pj.data && pj.data.url) || '';
+          if (note) note.textContent = `Published to TikTok for ${selHandle}!` + (postUrl ? ' Auto-checking video analytics…' : '');
+          if (postUrl) {
+            const chk = document.getElementById('ttCheckUrlInput');
+            if (chk) chk.value = postUrl;
+            setTimeout(() => checkTiktokVideoLink(), 900);
+          }
+          showToast('Published to TikTok!');
+        } catch (err) {
+          if (note) note.textContent = `Proxy upload failed (${err.message}).`;
+          showToast('Proxy upload failed');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+        return;
+      }
+
       if (apiKey && accountId) {
         try {
           if (btn) btn.disabled = true;
@@ -2805,7 +3060,6 @@
             });
             if (!putRes.ok) throw new Error('Storage upload HTTP ' + putRes.status);
           } else {
-            // Fallback for small videos (<4.5 MB): upload-direct
             if (note) note.textContent = 'Step 2/3: Uploading video via upload-direct...';
             const fd = new FormData();
             fd.append('file', state.patchedBlob, fileName);
@@ -2819,7 +3073,7 @@
             publicUrl = upJson.url;
           }
 
-          if (note) note.textContent = `Step 3/3: Publishing to TikTok (${accountLabel})...`;
+          if (note) note.textContent = `Step 3/3: Publishing to TikTok (${selHandle})...`;
           const postRes = await fetch('https://zernio.com/api/v1/posts', {
             method: 'POST',
             headers: {
@@ -2849,7 +3103,16 @@
             const errTxt = await postRes.text().catch(() => '');
             throw new Error('Post HTTP ' + postRes.status + (errTxt ? ': ' + errTxt.slice(0, 140) : ''));
           }
-          if (note) note.textContent = `Published to TikTok via Zernio for ${accountLabel}!`;
+          const postJson = await postRes.json().catch(() => ({}));
+          const postUrl = (postJson && postJson.data && (postJson.data.url || (postJson.data.post && postJson.data.post.url))) || '';
+          if (note) {
+            note.textContent = `Published to TikTok via Zernio for ${selHandle}!` + (postUrl ? ` Link copied to checker.` : '');
+          }
+          if (postUrl) {
+            const chk = document.getElementById('ttCheckUrlInput');
+            if (chk) chk.value = postUrl;
+            setTimeout(() => checkTiktokVideoLink(), 800);
+          }
           showToast('Published to TikTok!');
         } catch (err) {
           if (note) note.textContent = `Zernio error: ${err.message}. Check API key/Account ID or browser CORS, or upload via TikTok Studio.`;
@@ -2863,7 +3126,7 @@
       await downloadPatchedVideo();
       if (note) {
         note.classList.remove('hidden');
-        note.textContent = `Account ${accountLabel}: Patched video downloaded & caption copied. Drop it into the TikTok Studio tab to publish! (For direct auto-posting, enter your Zernio API Key + Account ID in "+ Add / API".)`;
+        note.textContent = `Account ${selHandle}: Video downloaded & caption copied. Drop it into TikTok Studio to publish! (For direct auto-posting, add your Zernio API key in "+ Add / API".)`;
       }
       window.open('https://www.tiktok.com/tiktokstudio/upload', '_blank', 'noopener');
       showToast('Caption copied · Opening TikTok Studio');
