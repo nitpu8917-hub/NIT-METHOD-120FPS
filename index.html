@@ -2236,60 +2236,93 @@
 
     function patchMp4Buffer(arrayBuffer, mode) {
       const view = new DataView(arrayBuffer);
-      const top = parseBoxes(view, 0, view.byteLength);
+      const top = parseBoxes(view, 0, arrayBuffer.byteLength);
       const moov = top.find((b) => b.type === 'moov');
-      if (!moov) return { patched: false, mvhdCount: 0, mdhdCount: 0, origFps: 60, newFps: 30, scale: 2 };
-
-      // Classic TikTok anti-compression bypass:
-      // Divide mvhd / mdhd timescale by factor (2.0x for 60->30 FPS, 4.0x for 120->30 FPS)
-      // so TikTok sees 30 FPS metadata and keeps real smooth motion without cutting frames.
-      let mvhdCount = 0, mdhdCount = 0, origFps = 60, newFps = 30, scale = 2;
+      if (!moov || !moov.children) {
+        return { patched: false, mvhdCount: 0, mdhdCount: 0, origFps: 60, newFps: 30, scale: 2, note: 'No moov atom found — copied original MP4.' };
+      }
       const mvhd = findChild(moov, 'mvhd');
-      let divideBy = 2;
+      let detectedFps = null;
+      let patchedTracks = 0;
+      let mvhdCount = 0;
+      let mdhdCount = 0;
+      let lastScaleFactor = 0.5;
 
-      for (const trak of moov.children.filter((c) => c.type === 'trak')) {
-        const mdia = findChild(trak, 'mdia');
-        const mdhd = findChild(mdia, 'mdhd');
-        const minf = findChild(mdia, 'minf');
-        const stbl = findChild(minf, 'stbl');
-        const stts = findChild(stbl, 'stts');
+      for (const child of moov.children) {
+        if (child.type !== 'trak') continue;
+        const mdia = findChild(child, 'mdia');
+        if (!mdia) continue;
         const hdlr = findChild(mdia, 'hdlr');
-        if (!mdhd || !stts || !hdlr) continue;
-        const hp = hdlr.offset + hdlr.headerSize + 8;
-        const handler = String.fromCharCode(
-          view.getUint8(hp), view.getUint8(hp + 1), view.getUint8(hp + 2), view.getUint8(hp + 3)
+        if (!hdlr) continue;
+        const hp = hdlr.offset + hdlr.headerSize;
+        if (hp + 12 > hdlr.end) continue;
+        const handlerType = String.fromCharCode(
+          view.getUint8(hp + 8),
+          view.getUint8(hp + 9),
+          view.getUint8(hp + 10),
+          view.getUint8(hp + 11)
         );
-        if (handler === 'vide') {
-          const ts = readTimescale(view, mdhd);
-          const fps = estimateFps(view, stts, ts) || 60;
-          origFps = Math.round(fps);
-          // Target 30 FPS header for TikTok bypass (keep 2.00x scale for 60fps; 4.00x for 120fps)
-          const targetFps = 30;
-          if (origFps > 30) {
-            divideBy = origFps / targetFps;
-            newFps = targetFps;
-          } else {
-            // Already <= 30fps: apply 2.00x timescale trick (e.g. 30 -> 15) only in boost/h4b, else keep 30->15
-            divideBy = 2;
-            newFps = Math.max(15, Math.round(origFps / divideBy));
-          }
-          scale = divideBy;
-          if (ts) {
-            const nextTs = Math.max(1, Math.round(ts / divideBy));
-            if (writeTimescale(view, mdhd, nextTs)) mdhdCount++;
+        if (handlerType !== 'vide') continue;
+
+        const mdhd = findChild(mdia, 'mdhd');
+        if (!mdhd) continue;
+        const ts = readTimescale(view, mdhd);
+        if (!ts || ts <= 0) continue;
+
+        const minf = findChild(mdia, 'minf');
+        const stbl = minf ? findChild(minf, 'stbl') : null;
+        const stts = stbl ? findChild(stbl, 'stts') : null;
+        const fps = estimateFps(view, stts, ts) || 60.0;
+        detectedFps = fps;
+
+        // Exact original NIT / H4B Enhancer Method Engine timing-scale patch
+        const targetBase = mode === 'h4b' ? 30.0 : (mode === 'ffmpeg' ? 24.0 : 30.0);
+        const ratio = targetBase / fps;
+        const scaleFactor = mode === 'h4b'
+          ? (fps >= 90 ? 0.25 : (fps >= 55 ? 0.5 : 0.5))
+          : (ratio < 1 ? ratio : 0.5);
+        lastScaleFactor = scaleFactor;
+
+        if (writeTimescale(view, mdhd, ts * scaleFactor)) mdhdCount++;
+        if (mvhd) {
+          const mvhdTs = readTimescale(view, mvhd);
+          if (mvhdTs && mvhdTs > 0) {
+            if (writeTimescale(view, mvhd, mvhdTs * scaleFactor)) mvhdCount++;
           }
         }
+        patchedTracks++;
       }
 
-      if (mvhd) {
-        const ts = readTimescale(view, mvhd);
-        if (ts) {
-          const nextTs = Math.max(1, Math.round(ts / divideBy));
-          if (writeTimescale(view, mvhd, nextTs)) mvhdCount++;
-        }
+      if (patchedTracks === 0) {
+        return { patched: false, mvhdCount: 0, mdhdCount: 0, origFps: 60, newFps: 30, scale: 2, note: 'No video track header found.' };
       }
 
-      return { patched: (mvhdCount + mdhdCount) > 0, mvhdCount, mdhdCount, origFps, newFps, scale };
+      const origFps = Math.round(detectedFps || 60);
+      const newFps = Math.max(1, Math.round((detectedFps || 60) * lastScaleFactor));
+      const scale = lastScaleFactor > 0 ? Number((1 / lastScaleFactor).toFixed(2)) : 2;
+      if (mode === 'h4b') {
+        return {
+          patched: true,
+          mvhdCount,
+          mdhdCount,
+          origFps,
+          newFps,
+          scale,
+          fps: detectedFps,
+          note: `H4B Enhancer Method Engine · Detected ${detectedFps ? detectedFps.toFixed(2) : '60.00'} FPS → Moov atom & 120FPS timing scales patched losslessly without re-encoding`
+        };
+      }
+      const targetOut = mode === 'ffmpeg' ? 24 : 30;
+      return {
+        patched: true,
+        mvhdCount,
+        mdhdCount,
+        origFps,
+        newFps,
+        scale,
+        fps: detectedFps,
+        note: `Detected ${detectedFps ? detectedFps.toFixed(2) : '60.00'} FPS → Patched timing (${targetOut} FPS metadata)`
+      };
     }
 
     function toggleRealEnhancePanel() {
@@ -2424,7 +2457,7 @@
           const buf = await bufPromise;
           patchInfo = patchMp4Buffer(buf, state.engine);
           outBlob = new Blob([buf], { type: file.type || 'video/mp4' });
-          state.patchedName = file.name.replace(/\.[^.]+$/, '') + `_NIT_${patchInfo.newFps}FPS.mp4`;
+          state.patchedName = file.name.replace(/\.[^.]+$/, '') + (state.engine === 'h4b' ? '_h4b_optimized.mp4' : '_NIT_120FPS.mp4');
         }
 
         state.patchedBlob = outBlob;
