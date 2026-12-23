@@ -701,9 +701,7 @@
         <!-- White Promo EXE Banner -->
         <div id="promoBannerWrap" class="rounded-2xl bg-white text-[#0b0e0d] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-full bg-[#b8f21d] flex items-center justify-center shrink-0">
-              <i data-lucide="zap" class="w-5 h-5 text-[#0a0e0c]"></i>
-            </div>
+            <img src="logo.png" alt="NIT 120FPS" class="w-10 h-10 rounded-full object-cover border-2 border-[#0a0e0c]/20 shrink-0" />
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span id="promoTitle" class="text-sm font-black tracking-tight text-[#0a0e0c]">NIT 120FPS Desktop Enhancer</span>
@@ -983,7 +981,7 @@
             <span>Download Patched Video</span>
           </button>
 
-          <button type="button" onclick="openPublishView()" class="w-full py-3 rounded-xl font-black text-sm text-[#101010] flex items-center justify-center gap-2 transition active:scale-[0.99]" style="background:linear-gradient(135deg,#f8c24c,#d9911f);box-shadow:0 8px 20px rgba(245,185,66,0.22);">
+          <button type="button" onclick="openPublishView()" class="w-full py-3 rounded-xl lime-btn font-black text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
             <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" aria-hidden="true"><path fill="#101010" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z"/></svg>
             <span>Publish to TikTok &amp; Analytics →</span>
           </button>
@@ -1096,15 +1094,15 @@
 
       <!-- Header -->
       <div>
-        <div class="text-[11px] font-black tracking-[0.18em] text-[#f5b942] uppercase">STEP 03 / 03</div>
-        <h2 class="text-3xl font-black tracking-tight text-white leading-none mt-0.5">PUBLISH</h2>
-        <p class="text-xs text-[#a9b8b0] mt-1">Upload through Zernio or TikTok Studio and check live video quality &amp; ID.</p>
+        <div class="text-[11px] font-black tracking-[0.18em] uppercase" style="color:var(--accent);">Pu Nit · NIT METHOD</div>
+        <h2 class="text-3xl font-black tracking-tight text-white leading-none mt-0.5">TIKTOK PUBLISH</h2>
+        <p class="text-xs text-[#a9b8b0] mt-1">Upload straight to TikTok &amp; check live video quality, region &amp; ID.</p>
       </div>
 
       <!-- Main Publish Card -->
-      <div class="glass-card rounded-3xl p-4 space-y-3.5 border border-[#f5b942]/25">
+      <div class="glass-card rounded-3xl p-4 space-y-3.5" style="border-color:color-mix(in srgb, var(--accent) 30%, transparent);">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-extrabold tracking-wider text-[#f5b942] uppercase">Publish to TikTok (Zernio)</span>
+          <span class="text-[11px] font-extrabold tracking-wider uppercase" style="color:var(--accent);">Publish to TikTok</span>
           <button type="button" onclick="toggleTiktokAccountForm()" class="px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-white/12 text-[10px] font-bold text-white transition">
             + Add Account
           </button>
@@ -1180,8 +1178,23 @@
           </div>
         </div>
 
-        <!-- UPLOAD & PUBLISH -->
-        <button id="tiktokPublishBtn" type="button" onclick="publishToTiktok()" class="w-full py-3.5 rounded-xl font-black text-sm text-[#101010] flex items-center justify-center gap-2 transition active:scale-[0.99]" style="background:linear-gradient(135deg,#f8c24c,#d9911f);box-shadow:0 8px 22px rgba(245,185,66,0.28);">
+        <!-- Live Upload Progress Bar (animated by real bytes uploaded) -->
+        <div id="ttUploadProgressBox" class="hidden rounded-2xl bg-black/55 border border-white/12 p-3 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-extrabold">
+            <span id="ttUploadPhaseText" class="text-white">Uploading video…</span>
+            <span id="ttUploadPctText" class="font-mono" style="color:var(--accent);">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="ttUploadBarFill" class="h-full rounded-full transition-all duration-150" style="width:0%;background:var(--accent);box-shadow:0 0 12px var(--accent);"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono text-[#9fb0a7]">
+            <span id="ttUploadBytesText">0.0 / 0.0 MB</span>
+            <span id="ttUploadSpeedText">— MB/s</span>
+          </div>
+        </div>
+
+        <!-- UPLOAD & PUBLISH (follows website theme color) -->
+        <button id="tiktokPublishBtn" type="button" onclick="publishToTiktok()" class="w-full py-3.5 rounded-xl lime-btn font-black text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
           <i data-lucide="send" class="w-4 h-4"></i>
           <span>UPLOAD &amp; PUBLISH</span>
         </button>
@@ -2682,9 +2695,74 @@
     const TT_PUBLISH_STORAGE = 'nit_tiktok_publish_v1';
     const TT_SVG_SMALL = `<svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><path fill="#25F4EE" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(-0.7,-0.4)"/><path fill="#FE2C55" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z" transform="translate(0.7,0.4)"/><path fill="#FFFFFF" d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.47V9.77a5.72 5.72 0 1 0 4.9 5.66V8.66a7.3 7.3 0 0 0 4.25 1.36V6.95a4.3 4.3 0 0 1-3.2-1.13Z"/></svg>`;
 
+    let _ttAutoAvatarStarted = false;
     function openPublishView() {
       renderTiktokPublishUI();
       switchView('publish');
+      if (!_ttAutoAvatarStarted) {
+        _ttAutoAvatarStarted = true;
+        autoHydrateTiktokAvatars();
+      }
+    }
+
+    async function autoHydrateTiktokAvatars() {
+      const data = loadTiktokPublishState();
+      // 1) Try Cloudflare Worker /accounts (returns real connected TikTok avatar, displayName, id)
+      const proxyBase = (NIT_ZERNIO_PROXY_URL || (typeof siteConfig !== 'undefined' && siteConfig.zernioProxyUrl) || '').replace(/\/$/, '');
+      if (proxyBase) {
+        try {
+          const res = await fetch(`${proxyBase}/accounts`);
+          if (res.ok) {
+            const json = await res.json();
+            const accounts = Array.isArray(json) ? json : (json.accounts || json.data || []);
+            const tt = accounts.filter(a => String(a.platform || '').toLowerCase() === 'tiktok');
+            if (tt.length) {
+              const d = loadTiktokPublishState();
+              tt.forEach(a => {
+                const id = a._id || a.id;
+                const handle = a.username ? ('@' + String(a.username).replace(/^@/, '')) : (a.displayName || id);
+                if (!d.accounts.includes(handle)) d.accounts.unshift(handle);
+                d.accountMeta[handle] = {
+                  name: a.displayName || handle,
+                  avatar: a.profilePicture || a.avatar || a.avatarUrl || '',
+                  id: id
+                };
+              });
+              // Set connected account first if default had no avatar
+              const firstHandle = tt[0].username ? ('@' + String(tt[0].username).replace(/^@/, '')) : d.accounts[0];
+              if (d.accountMeta[firstHandle] && d.accountMeta[firstHandle].avatar) {
+                d.selected = firstHandle;
+              }
+              saveTiktokPublishState(d);
+              renderTiktokPublishUI();
+            }
+          }
+        } catch (e) {}
+      }
+      // 2) Fallback: fetch public avatar for any saved @username missing an avatar
+      const cur = loadTiktokPublishState();
+      for (const acc of cur.accounts) {
+        const m = cur.accountMeta[acc] || {};
+        if (m.avatar) continue;
+        const uid = String(acc).replace(/^@/, '').trim();
+        if (!uid) continue;
+        try {
+          const res = await fetch(`https://www.tikwm.com/api/user/info?unique_id=${encodeURIComponent(uid)}`);
+          if (!res.ok) continue;
+          const j = await res.json();
+          const u = j && j.data && j.data.user;
+          if (u && (u.avatarThumb || u.avatarMedium || u.avatarLarger)) {
+            const d2 = loadTiktokPublishState();
+            d2.accountMeta[acc] = {
+              name: u.nickname || m.name || acc,
+              avatar: u.avatarMedium || u.avatarLarger || u.avatarThumb || '',
+              id: m.id || ''
+            };
+            saveTiktokPublishState(d2);
+            renderTiktokPublishUI();
+          }
+        } catch (e) {}
+      }
     }
 
     function loadTiktokPublishState() {
@@ -2998,22 +3076,67 @@
 
       const proxyBase = (NIT_ZERNIO_PROXY_URL || (typeof siteConfig !== 'undefined' && siteConfig.zernioProxyUrl) || ( /^https?:\/\//i.test(data.apiUrl || '') ? data.apiUrl : '' )).replace(/\/$/, '');
       if (proxyBase) {
+        const pBox = document.getElementById('ttUploadProgressBox');
+        const pPhase = document.getElementById('ttUploadPhaseText');
+        const pPct = document.getElementById('ttUploadPctText');
+        const pFill = document.getElementById('ttUploadBarFill');
+        const pBytes = document.getElementById('ttUploadBytesText');
+        const pSpeed = document.getElementById('ttUploadSpeedText');
+        const totalMb = (state.patchedBlob.size / 1048576);
+        const startTs = performance.now();
+
+        const setUpProg = (pct, loadedBytes, label) => {
+          const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+          if (pFill) pFill.style.width = clamped + '%';
+          if (pPct) pPct.textContent = clamped + '%';
+          if (pPhase && label) pPhase.textContent = label;
+          const loadedMb = loadedBytes / 1048576;
+          if (pBytes) pBytes.textContent = `${loadedMb.toFixed(1)} / ${totalMb.toFixed(1)} MB`;
+          const elapsed = Math.max(0.1, (performance.now() - startTs) / 1000);
+          if (pSpeed) pSpeed.textContent = `${(loadedMb / elapsed).toFixed(2)} MB/s`;
+        };
+
         try {
           if (btn) btn.disabled = true;
-          if (note) {
-            note.classList.remove('hidden');
-            note.textContent = `Uploading patched video (${(state.patchedBlob.size/1048576).toFixed(1)} MB) via NIT Proxy…`;
-          }
+          if (pBox) pBox.classList.remove('hidden');
+          setUpProg(1, 0, 'Preparing upload…');
+          if (note) note.classList.add('hidden');
+
           const fd = new FormData();
           fd.append('video', state.patchedBlob, state.patchedName || 'NIT_120FPS.mp4');
           fd.append('account', selHandle);
           fd.append('accountId', meta.id || '');
           fd.append('caption', caption || 'NIT METHOD 120FPS #120fps #freefire');
-          const res = await fetch(`${proxyBase}/publish`, { method: 'POST', body: fd });
-          if (!res.ok) throw new Error('Proxy HTTP ' + res.status);
-          const pj = await res.json().catch(() => ({}));
+
+          const pj = await new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', `${proxyBase}/publish`, true);
+            xhr.upload.onprogress = (ev) => {
+              if (ev.lengthComputable && ev.total > 0) {
+                const rawPct = (ev.loaded / ev.total) * 90;
+                setUpProg(rawPct, ev.loaded, rawPct >= 89 ? 'Publishing to TikTok…' : 'Uploading video…');
+              }
+            };
+            xhr.onload = () => {
+              try {
+                const data = JSON.parse(xhr.responseText || '{}');
+                if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+                else reject(new Error(data.error || ('HTTP ' + xhr.status)));
+              } catch (e) {
+                if (xhr.status >= 200 && xhr.status < 300) resolve({});
+                else reject(new Error('HTTP ' + xhr.status));
+              }
+            };
+            xhr.onerror = () => reject(new Error('Network error'));
+            xhr.send(fd);
+          });
+
+          setUpProg(100, state.patchedBlob.size, 'Published to TikTok!');
           const postUrl = pj.url || (pj.data && pj.data.url) || '';
-          if (note) note.textContent = `Published to TikTok for ${selHandle}!` + (postUrl ? ' Auto-checking video analytics…' : '');
+          if (note) {
+            note.classList.remove('hidden');
+            note.textContent = `Published to TikTok for ${selHandle}!` + (postUrl ? ' Auto-checking video analytics…' : '');
+          }
           if (postUrl) {
             const chk = document.getElementById('ttCheckUrlInput');
             if (chk) chk.value = postUrl;
@@ -3021,8 +3144,12 @@
           }
           showToast('Published to TikTok!');
         } catch (err) {
-          if (note) note.textContent = `Proxy upload failed (${err.message}).`;
-          showToast('Proxy upload failed');
+          if (pPhase) pPhase.textContent = 'Upload failed';
+          if (note) {
+            note.classList.remove('hidden');
+            note.textContent = `Upload failed: ${err.message}`;
+          }
+          showToast('Upload failed');
         } finally {
           if (btn) btn.disabled = false;
         }
